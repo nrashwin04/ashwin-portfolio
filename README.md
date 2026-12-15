@@ -2,6 +2,8 @@
 
 A static personal portfolio for Ashwin's computer vision and machine learning projects. The interactive trefoil is a 3D mesh rendered locally on a canvas. It rotates when idle and stops when offscreen. Use the pause or play button to control automatic rotation, which starts paused if reduced motion is enabled. Drag or use the arrow keys to rotate it. Double-click, press Home while focused, or use the reset button to restore the starting view.
 
+The black-and-yellow homepage opens with a short AN to Ashwin Nair animation. Click, tap, scroll or press a key to skip it. Direct section links and reduced-motion preferences bypass the intro.
+
 ## Local development
 
 Use Node.js 22.12+ or 24 LTS with npm.

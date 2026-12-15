@@ -4,13 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ashwin Salil Nair — AI &amp; Machine Learning</title>
-  <meta name="theme-color" content="#ffda11">
+  <meta name="theme-color" content="#0a0a09">
   <meta name="description" content="Ashwin Salil Nair is an AI and machine learning developer in Kochi, India, working on computer vision, explainable AI and machine learning applications.">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
+  <div class="splash" aria-hidden="true" hidden>
+    <div class="signature">
+      <span>A</span><span class="given"><span>s</span><span>h</span><span>w</span><span>i</span><span>n</span></span><span>N</span><span class="family"><span>a</span><span>i</span><span>r</span><span>.</span></span>
+    </div>
+    <div class="progress"></div>
+  </div>
+  <script>
+    // Start before the 3D renderer loads. Allow direct links and reduced motion to bypass the intro.
+    const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    if (!location.hash && !prefersReducedMotion.matches) {
+      const splash = document.querySelector('.splash')
+      const events = new AbortController()
+      function dismiss() {
+        events.abort()
+        splash.remove()
+        document.dispatchEvent(new Event('introend'))
+      }
+      splash.hidden = false
+      prefersReducedMotion.addEventListener('change', dismiss, { signal: events.signal })
+      splash.addEventListener('animationend', event => {
+        if (event.target === splash) dismiss()
+      })
+      for (const input of ['click', 'keydown', 'wheel', 'touchmove', 'hashchange']) {
+        window.addEventListener(input, dismiss, { signal: events.signal, passive: true })
+      }
+    }
+  </script>
   <a class="skip" href="#projects">Skip to projects</a>
   <div class="intro" id="home">
     <header class="wrap">

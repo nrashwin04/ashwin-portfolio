@@ -64,7 +64,24 @@ function buildMesh(sides, outline) {
   return { mesh, sides, rows: outline.length, projected: new Float32Array(count*4) }
 }
 
-// Orthographic projection and studio highlights on brushed graphite.
+// Map light intensity to yellow enamel, from dark grooves to pale highlights.
+// Pack once so the rasterizer only needs a lookup for each visible pixel.
+const colors = new Uint32Array(256)
+const stops = [
+  [0, 12, 9, 2], [5, 50, 33, 2], [10, 110, 75, 0],
+  [18, 169, 121, 0], [40, 234, 183, 0], [70, 255, 218, 17],
+  [130, 255, 234, 90], [200, 255, 248, 193], [255, 255, 255, 245],
+]
+for (let i = 1; i < stops.length; i++) {
+  const from = stops[i-1], to = stops[i]
+  for (let level = from[0]; level <= to[0]; level++) {
+    const t = (level-from[0])/(to[0]-from[0])
+    const channel = k => Math.round(from[k] + t*(to[k]-from[k]))
+    colors[level] = 0xff000000 | channel(3) << 16 | channel(2) << 8 | channel(1)
+  }
+}
+
+// Orthographic projection and studio highlights.
 function project(mesh, vertices, size, pitch, yaw, roll) {
   const a = cos(pitch), b = sin(pitch), c = cos(yaw), d = sin(yaw)
   const e = cos(roll), f = sin(roll)
@@ -109,7 +126,7 @@ function triangle(v, a, b, c, depth, pixels, size) {
       if (z <= depth[index]) continue
       depth[index] = z
       const value = Math.round(v[a+3]*r + v[b+3]*u + v[c+3]*t)
-      pixels[index] = 0xff000000 | value*0x010101
+      pixels[index] = colors[min(255, value)]
     }
   }
 }
@@ -124,6 +141,7 @@ export function initKnot(canvas) {
   let renderFrame, animationFrame, drag, depth, data, pixels, settle
   let lastAnimation, resumeTimer
   let visible = false
+  let introducing = !!document.querySelector('.splash:not([hidden])')
   const motion = document.querySelector('#motion')
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let paused = reduceMotion.matches
@@ -165,7 +183,7 @@ export function initKnot(canvas) {
   function syncMotion(delay = 0) {
     cancelAnimationFrame(animationFrame)
     clearTimeout(resumeTimer)
-    if (paused || drag || !visible || document.hidden) return
+    if (introducing || paused || drag || !visible || document.hidden) return
     if (delay) {
       resumeTimer = setTimeout(syncMotion, delay)
       return
@@ -231,6 +249,10 @@ export function initKnot(canvas) {
   motion.addEventListener('click', () => setPaused(!paused))
   reduceMotion.addEventListener('change', event => setPaused(event.matches))
   document.addEventListener('visibilitychange', () => syncMotion())
+  document.addEventListener('introend', () => {
+    introducing = false
+    syncMotion()
+  }, {once: true})
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     syncMotion()
