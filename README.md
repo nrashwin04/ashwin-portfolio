@@ -1,6 +1,6 @@
 # Ashwin Salil Nair
 
-A static personal portfolio for Ashwin's computer vision and machine learning projects. The interactive trefoil is a 3D mesh rendered locally on a canvas. It slowly rotates when idle. Drag or use the arrow keys to rotate it. Double-click, press Home while focused, or use the reset button to restore the starting view.
+A static personal portfolio for Ashwin's computer vision and machine learning projects. The interactive trefoil is a 3D mesh rendered locally on a canvas. It rotates when idle and stops when offscreen. Use the pause or play button to control automatic rotation, which starts paused if reduced motion is enabled. Drag or use the arrow keys to rotate it. Double-click, press Home while focused, or use the reset button to restore the starting view.
 
 ## Local development
 

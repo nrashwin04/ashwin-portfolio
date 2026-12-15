@@ -1,9 +1,9 @@
-import { createIcons, Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw } from 'lucide'
+import { createIcons, Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play } from 'lucide'
 import { siPython, siPytorch, siTensorflow, siOpencv, siFastapi, siDocker, siGithub } from 'simple-icons'
 import { initKnot } from './knot.js'
 import './art.js'
 
-createIcons({ icons: { Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw } })
+createIcons({ icons: { Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play } })
 const brands = [siPython, siPytorch, siTensorflow, siOpencv, siFastapi, siDocker, siGithub]
 for (const el of document.querySelectorAll('[data-brand]')) {
   const icon = brands.find(icon => icon.title === el.dataset.brand)

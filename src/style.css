@@ -64,8 +64,11 @@ canvas:active { cursor: grabbing; }
 .tr, .br { right: 0; }
 figcaption { position: absolute; top: 100%; width: 100%; justify-content: center; gap: 9px; font-size: 11px; letter-spacing: .09em; }
 figcaption svg { width: 18px; height: 18px; }
-#reset { padding: 6px 10px; margin-left: 4px; border-left: 1px solid #0005; }
-#reset svg { width: 15px; transition: transform .35s; }
+figcaption button { padding: 8px 10px; }
+figcaption button svg { width: 15px; transition: transform .35s; }
+#motion { margin-left: 4px; border-left: 1px solid #0005; }
+#motion.paused .lucide-pause, #motion:not(.paused) .lucide-play { display: none; }
+#reset { margin-left: -9px; }
 #reset:hover svg { transform: rotate(-90deg); }
 .tech, .dark { background: var(--ink); color: #faf9f3; }
 .tech ul { height: clamp(88px, 7.8vw, 126px); justify-content: space-between; }

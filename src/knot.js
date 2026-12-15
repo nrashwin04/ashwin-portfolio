@@ -117,18 +117,20 @@ function triangle(v, a, b, c, depth, pixels, size) {
 export function initKnot(canvas) {
   const ctx = canvas.getContext('2d')
   const full = buildMesh(64, profile)
-  // Use a lighter mesh while the pointer moves, then supersample at rest.
+  // Use a lighter mesh in motion, then supersample at rest.
   const quick = buildMesh(32, profile.filter((_,i) => i !== 1 && i !== 6))
   const initial = { pitch: -.02, yaw: .15 }
   let {pitch, yaw} = initial
   let renderFrame, animationFrame, drag, depth, data, pixels, settle
-  let lastAnimation = 0
-  let animationPausedUntil = 0
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let lastAnimation, resumeTimer
+  let visible = false
+  const motion = document.querySelector('#motion')
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  let paused = reduceMotion.matches
 
   function render(preview) {
     const {mesh, projected, sides, rows} = preview ? quick : full
-    const size = preview ? 420 : min(1800, Math.ceil(canvas.clientWidth*2.8))
+    const size = preview ? min(800, Math.ceil(canvas.clientWidth*1.6)) : min(1800, Math.ceil(canvas.clientWidth*2.8))
     if (!data || data.width !== size) {
       canvas.width = canvas.height = size
       data = ctx.createImageData(size, size)
@@ -150,7 +152,40 @@ export function initKnot(canvas) {
     ctx.putImageData(data, 0, 0)
   }
 
+  function animate(timestamp) {
+    const delta = timestamp - lastAnimation
+    if (delta >= 32) {
+      yaw += min(delta, 64) * .00022
+      render(true)
+      lastAnimation = timestamp
+    }
+    animationFrame = requestAnimationFrame(animate)
+  }
+
+  function syncMotion(delay = 0) {
+    cancelAnimationFrame(animationFrame)
+    clearTimeout(resumeTimer)
+    if (paused || drag || !visible || document.hidden) return
+    if (delay) {
+      resumeTimer = setTimeout(syncMotion, delay)
+      return
+    }
+    clearTimeout(settle)
+    lastAnimation = performance.now()
+    animationFrame = requestAnimationFrame(animate)
+  }
+
+  function setPaused(value) {
+    paused = value
+    motion.classList.toggle('paused', paused)
+    motion.title = paused ? 'Play rotation' : 'Pause rotation'
+    motion.setAttribute('aria-label', motion.title)
+    syncMotion()
+    if (paused && visible) render(false)
+  }
+
   function schedule() {
+    syncMotion(900)
     cancelAnimationFrame(renderFrame)
     clearTimeout(settle)
     renderFrame = requestAnimationFrame(() => render(true))
@@ -160,8 +195,8 @@ export function initKnot(canvas) {
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return
     canvas.setPointerCapture(event.pointerId)
-    animationPausedUntil = performance.now() + 900
     drag = {x: event.clientX, y: event.clientY, pitch, yaw}
+    syncMotion()
   })
   canvas.addEventListener('pointermove', event => {
     if (!drag || !canvas.hasPointerCapture(event.pointerId)) return
@@ -172,12 +207,11 @@ export function initKnot(canvas) {
   })
   canvas.addEventListener('lostpointercapture', () => {
     drag = null
-    animationPausedUntil = performance.now() + 500
+    syncMotion(500)
   })
   function reset() {
     pitch = initial.pitch
     yaw = initial.yaw
-    animationPausedUntil = performance.now() + 900
     schedule()
   }
   canvas.addEventListener('dblclick', reset)
@@ -187,24 +221,20 @@ export function initKnot(canvas) {
       case 'ArrowRight': yaw += .15; break
       case 'ArrowUp': pitch -= .15; break
       case 'ArrowDown': pitch += .15; break
-      case 'Home': reset(); break
+      case 'Home': event.preventDefault(); reset(); return
       default: return
     }
     event.preventDefault()
-    animationPausedUntil = performance.now() + 900
     schedule()
   })
   document.querySelector('#reset').addEventListener('click', reset)
-  new ResizeObserver(() => render(false)).observe(canvas)
-
-  function animate(timestamp) {
-    if (!reduceMotion && !drag && timestamp >= animationPausedUntil && timestamp - lastAnimation > 34) {
-      const delta = lastAnimation ? timestamp - lastAnimation : 34
-      yaw += delta * 0.00022
-      render(true)
-      lastAnimation = timestamp
-    }
-    animationFrame = requestAnimationFrame(animate)
-  }
-  animationFrame = requestAnimationFrame(animate)
+  motion.addEventListener('click', () => setPaused(!paused))
+  reduceMotion.addEventListener('change', event => setPaused(event.matches))
+  document.addEventListener('visibilitychange', () => syncMotion())
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    syncMotion()
+  }).observe(canvas)
+  new ResizeObserver(() => render(!paused)).observe(canvas)
+  setPaused(paused)
 }
