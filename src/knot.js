@@ -121,11 +121,14 @@ export function initKnot(canvas) {
   const quick = buildMesh(32, profile.filter((_,i) => i !== 1 && i !== 6))
   const initial = { pitch: -.02, yaw: .15 }
   let {pitch, yaw} = initial
-  let frame, drag, depth, data, pixels, settle
+  let renderFrame, animationFrame, drag, depth, data, pixels, settle
+  let lastAnimation = 0
+  let animationPausedUntil = 0
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   function render(preview) {
     const {mesh, projected, sides, rows} = preview ? quick : full
-    const size = preview ? 540 : min(1800, Math.ceil(canvas.clientWidth*2.8))
+    const size = preview ? 420 : min(1800, Math.ceil(canvas.clientWidth*2.8))
     if (!data || data.width !== size) {
       canvas.width = canvas.height = size
       data = ctx.createImageData(size, size)
@@ -148,15 +151,16 @@ export function initKnot(canvas) {
   }
 
   function schedule() {
-    cancelAnimationFrame(frame)
+    cancelAnimationFrame(renderFrame)
     clearTimeout(settle)
-    frame = requestAnimationFrame(() => render(true))
+    renderFrame = requestAnimationFrame(() => render(true))
     settle = setTimeout(() => render(false), 150)
   }
 
   canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return
     canvas.setPointerCapture(event.pointerId)
+    animationPausedUntil = performance.now() + 900
     drag = {x: event.clientX, y: event.clientY, pitch, yaw}
   })
   canvas.addEventListener('pointermove', event => {
@@ -166,10 +170,14 @@ export function initKnot(canvas) {
     yaw = drag.yaw + (event.clientX-drag.x)*speed
     schedule()
   })
-  canvas.addEventListener('lostpointercapture', () => { drag = null })
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = null
+    animationPausedUntil = performance.now() + 500
+  })
   function reset() {
     pitch = initial.pitch
     yaw = initial.yaw
+    animationPausedUntil = performance.now() + 900
     schedule()
   }
   canvas.addEventListener('dblclick', reset)
@@ -183,8 +191,20 @@ export function initKnot(canvas) {
       default: return
     }
     event.preventDefault()
+    animationPausedUntil = performance.now() + 900
     schedule()
   })
   document.querySelector('#reset').addEventListener('click', reset)
   new ResizeObserver(() => render(false)).observe(canvas)
+
+  function animate(timestamp) {
+    if (!reduceMotion && !drag && timestamp >= animationPausedUntil && timestamp - lastAnimation > 34) {
+      const delta = lastAnimation ? timestamp - lastAnimation : 34
+      yaw += delta * 0.00022
+      render(true)
+      lastAnimation = timestamp
+    }
+    animationFrame = requestAnimationFrame(animate)
+  }
+  animationFrame = requestAnimationFrame(animate)
 }
