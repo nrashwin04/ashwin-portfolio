@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ashwin Salil Nair — AI &amp; Machine Learning</title>
+  <meta name="theme-color" content="#ffda11">
+  <meta name="description" content="Ashwin Salil Nair is an AI and machine learning developer in Kochi, India, working on computer vision, explainable AI and machine learning applications.">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <div class="intro" id="home">
+    <header class="wrap">
+      <a href="#home" aria-label="Ashwin Salil Nair home"><img src="/mark.svg" class="mark" alt=""></a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="#home" aria-current="location">Home</a>
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <a class="pill resume" href="/Ashwin-Salil-Nair.pdf" target="_blank" rel="noopener">Resume <i data-lucide="arrow-up-right"></i></a>
+      <button aria-expanded="false" aria-controls="nav" aria-label="Toggle menu" id="menu"><i data-lucide="menu"></i><i data-lucide="x"></i></button>
+    </header>
+    <main class="wrap hero">
+      <div class="copy">
+        <div class="label"><span class="star"></span> AI &amp; Machine Learning</div>
+        <h1>Ashwin<br>Salil Nair.</h1>
+        <p>I’m an M.Sc. Computer Science student at CUSAT. I build machine learning applications for computer vision and explainable AI.</p>
+        <div class="actions">
+          <a class="pill filled" href="#projects">View projects <i data-lucide="arrow-down"></i></a>
+          <a class="social" href="https://github.com/nrashwin04" aria-label="GitHub profile" title="GitHub" data-brand="GitHub"></a>
+          <a class="social" href="https://www.linkedin.com/in/nrashwin" aria-label="LinkedIn profile" title="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3.4 1.5h17.2c1.05 0 1.9.85 1.9 1.9v17.2a1.9 1.9 0 0 1-1.9 1.9H3.4a1.9 1.9 0 0 1-1.9-1.9V3.4c0-1.05.85-1.9 1.9-1.9ZM5 9h3v10H5zm1.5-4.9a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10 9v10h3v-5.1c0-2.9 3.6-3.2 3.6 0V19h3v-6.1c0-4.5-4.8-5.2-6.7-2.6V9z"/></svg>
+          </a>
+        </div>
+      </div>
+      <figure>
+        <div class="model">
+          <span class="plus tl"></span><span class="plus tr"></span>
+          <span class="plus bl"></span><span class="plus br"></span>
+          <canvas tabindex="0" role="application" aria-label="Interactive 3D knot. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
+        </div>
+        <figcaption><i data-lucide="move-3d"></i> Drag to rotate <button id="reset" aria-label="Reset rotation" title="Reset rotation"><i data-lucide="rotate-ccw"></i></button></figcaption>
+      </figure>
+    </main>
+  </div>
+  <section class="tech" aria-label="Technologies">
+    <ul class="wrap">
+      <li data-brand="Python">Python</li>
+      <li data-brand="PyTorch">PyTorch</li>
+      <li data-brand="TensorFlow">TensorFlow</li>
+      <li data-brand="OpenCV">OpenCV</li>
+      <li data-brand="FastAPI">FastAPI</li>
+      <li data-brand="Docker">Docker</li>
+    </ul>
+  </section>
+  <section id="projects" class="wrap section">
+    <div class="label"><span class="star"></span> Portfolio</div>
+    <div class="heading"><h2>Selected projects</h2>
+      <a href="https://github.com/nrashwin04?tab=repositories" class="link">All repositories <i data-lucide="arrow-up-right"></i></a>
+    </div>
+    <div class="projects">
+      <article>
+        <div class="art terrain" aria-hidden="true"></div>
+        <div class="label">01 / Computer vision</div>
+        <h3><a href="https://github.com/nrashwin04/DisasterRes-Net">DisasterRes-Net <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I combined deep image features with texture patterns to classify disaster photos by event type, damage severity and usefulness. The model reached 87.03% accuracy on 11,826 held-out images.</p>
+        <ul><li>PyTorch</li><li>Scikit-learn</li><li>MLflow</li></ul>
+      </article>
+      <article>
+        <div class="art field" aria-hidden="true"></div>
+        <div class="label">02 / Medical imaging</div>
+        <h3><a href="https://github.com/nrashwin04/autism-spectrum-disorder-detection">Structural MRI research <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>For an autism classification study, I processed brain scans from 1,003 subjects in the ABIDE dataset and compared a fine-tuned neural network with a random forest trained on texture features.</p>
+        <ul><li>EfficientNet-B5</li><li>PyTorch</li><li>Python</li></ul>
+      </article>
+      <article>
+        <div class="art bars" aria-hidden="true"></div>
+        <div class="label">03 / Explainable AI</div>
+        <h3><a href="https://github.com/nrashwin04/explainable-ml-dashboard">Explainable ML dashboard <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>Upload a CSV, train a tree-based model and inspect what influenced its predictions. I used SHAP to show how each feature pushes an individual prediction up or down.</p>
+        <ul><li>SHAP</li><li>XGBoost</li><li>LightGBM</li></ul>
+      </article>
+      <article>
+        <div class="art digits" aria-hidden="true"></div>
+        <div class="label">04 / Deep learning</div>
+        <h3><a href="https://github.com/nrashwin04/mnist-digit-recognizer">MNIST digit recognizer <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I trained a convolutional network to recognize handwritten digits. The app centers each drawing, predicts the digit and shows the probability for all ten possible answers.</p>
+        <ul><li>PyTorch</li><li>Streamlit</li><li>Python</li></ul>
+      </article>
+    </div>
+  </section>
+  <section id="about" class="dark">
+    <div class="wrap section bio">
+      <div>
+        <div class="label"><span class="star"></span> About me</div>
+        <h2>Based in<br>Kochi, India.</h2>
+        <p>I’m Ashwin, a computer science graduate from Mumbai, now pursuing a master’s in AI at CUSAT. I like working on both sides of a model, from cleaning the data to designing the interface someone will use to explore its predictions.</p>
+        <p>Outside the lab, I’ve led technical operations for Kiran and managed event coverage for Fiestron at K.C. College.</p>
+      </div>
+      <div class="history">
+        <h3>Education</h3>
+        <div><span>2025 – 2027</span><h4>M.Sc. Computer Science (AI)</h4><p>CUSAT, Kochi · 7.94 CGPA</p></div>
+        <div><span>2022 – 2025</span><h4>B.Sc. Computer Science</h4><p>Kishinchand Chellaram College, Mumbai · 9.38 CGPA</p></div>
+        <h3>Experience</h3>
+        <div><span>Dec 2025 – Jan 2026</span><h4>Data Entry Assistant · Part-time</h4><p>Veegaland Builders, Kochi</p><p>I checked ERP and Salesforce records against each other and corrected inconsistencies.</p></div>
+      </div>
+    </div>
+  </section>
+  <footer class="wrap section" id="contact">
+    <div class="label"><span class="star"></span> Contact</div>
+    <h2>Let’s talk.</h2>
+    <a class="email link" href="mailto:ashwinsalil004@gmail.com">ashwinsalil004@gmail.com <i data-lucide="arrow-up-right"></i></a>
+    <div class="bottom"><span>© Ashwin Salil Nair</span>
+      <a href="https://github.com/nrashwin04">GitHub</a><a href="https://www.linkedin.com/in/nrashwin">LinkedIn</a>
+      <a href="#home" class="link">Back to top <i data-lucide="arrow-up"></i></a>
+    </div>
+  </footer>
+</body>
+</html>
