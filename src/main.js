@@ -1,9 +1,9 @@
-import { createIcons, Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play } from 'lucide'
+import { createIcons, Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play, ChevronRight } from 'lucide'
 import { siPython, siPytorch, siTensorflow, siOpencv, siFastapi, siDocker, siGithub } from 'simple-icons'
-import { initKnot } from './knot.js'
+import { initSculpture } from './sculpture.js'
 import './art.js'
 
-createIcons({ icons: { Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play } })
+createIcons({ icons: { Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play, ChevronRight } })
 const brands = [siPython, siPytorch, siTensorflow, siOpencv, siFastapi, siDocker, siGithub]
 for (const el of document.querySelectorAll('[data-brand]')) {
   const icon = brands.find(icon => icon.title === el.dataset.brand)
@@ -30,4 +30,4 @@ document.addEventListener('keydown', event => {
   }
 })
 
-initKnot(document.querySelector('canvas'))
+initSculpture(document.querySelector('.model canvas'))

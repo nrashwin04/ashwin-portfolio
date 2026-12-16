@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ashwin Salil Nair — AI &amp; Machine Learning</title>
   <meta name="theme-color" content="#0a0a09">
-  <meta name="description" content="Ashwin Salil Nair is an AI and machine learning developer in Kochi, India, working on computer vision, explainable AI and machine learning applications.">
+  <meta name="description" content="Ashwin Salil Nair is an AI Developer Intern at Singularis Ventures and an M.Sc. Computer Science (AI) student at CUSAT. Explore his work in computer vision, AI agents and applied machine learning.">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="license" href="/cortex-LICENSE.txt" title="Cortical surface data">
   <link rel="preload" href="/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.js"></script>
@@ -24,7 +25,11 @@
     if (!location.hash && !prefersReducedMotion.matches) {
       const splash = document.querySelector('.splash')
       const events = new AbortController()
+      // Don't leave the page covered if the CSS animation is interrupted.
+      const fallback = setTimeout(dismiss, 3200)
       function dismiss() {
+        if (events.signal.aborted) return
+        clearTimeout(fallback)
         events.abort()
         splash.remove()
         document.dispatchEvent(new Event('introend'))
@@ -42,21 +47,26 @@
   <a class="skip" href="#projects">Skip to projects</a>
   <div class="intro" id="home">
     <header class="wrap">
-      <a href="#home" aria-label="Ashwin Salil Nair home"><img src="/mark.svg" class="mark" alt=""></a>
+      <a href="#home" aria-label="Ashwin Salil Nair home">
+        <svg class="mark" viewBox="0 0 90 44" fill="var(--yellow)" aria-hidden="true">
+          <path d="M0 42 24 2h13l2 40H27l-.2-7H16l5-9h5.6l-.2-11L11 42zm42 0 9-40h11l6 20 5-20h11l-9 40H64l-6-20-5 20z"/>
+          <circle cx="85" cy="37" r="5"/>
+        </svg>
+      </a>
       <nav id="nav" aria-label="Main navigation">
         <a href="#home" aria-current="location">Home</a>
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
-      <a class="pill resume" href="/Ashwin-Salil-Nair.pdf" target="_blank" rel="noopener">Resume <i data-lucide="arrow-up-right"></i></a>
+      <a class="pill resume" href="/Ashwin-Salil-Nair.pdf?v=2026-12" target="_blank" rel="noopener">Resume <i data-lucide="arrow-up-right"></i></a>
       <button aria-expanded="false" aria-controls="nav" aria-label="Toggle menu" id="menu"><i data-lucide="menu"></i><i data-lucide="x"></i></button>
     </header>
     <main class="wrap hero">
       <div class="copy">
         <div class="label"><span class="star"></span> AI &amp; Machine Learning</div>
         <h1>Ashwin<br>Salil Nair.</h1>
-        <p>I’m an M.Sc. Computer Science student at CUSAT. I build machine learning applications for computer vision and explainable AI.</p>
+        <p>I’m an M.Sc. Computer Science (AI) student at CUSAT and an AI Developer Intern at Singularis Ventures. I work on computer vision, AI agents and recommendation systems.</p>
         <div class="actions">
           <a class="pill filled" href="#projects">View projects <i data-lucide="arrow-down"></i></a>
           <a class="social" href="https://github.com/nrashwin04" aria-label="GitHub profile" title="GitHub" data-brand="GitHub"></a>
@@ -69,12 +79,13 @@
         <div class="model">
           <span class="plus tl"></span><span class="plus tr"></span>
           <span class="plus bl"></span><span class="plus br"></span>
-          <canvas tabindex="0" role="application" aria-label="Interactive 3D knot. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
+          <canvas tabindex="0" role="application" aria-label="Morphing 3D sculpture: particle sphere, AN monogram, brain and neural network. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
         </div>
         <figcaption>
           <i data-lucide="move-3d"></i> Drag to rotate
-          <button id="motion" aria-label="Pause rotation"><i data-lucide="pause"></i><i data-lucide="play"></i></button>
-          <button id="reset" aria-label="Reset rotation" title="Reset rotation"><i data-lucide="rotate-ccw"></i></button>
+          <button id="motion" aria-label="Pause animation"><i data-lucide="pause"></i><i data-lucide="play"></i></button>
+          <button id="reset" aria-label="Reset sculpture" title="Reset sculpture"><i data-lucide="rotate-ccw"></i></button>
+          <button id="shape" aria-label="Next shape" title="Next shape"><span>Sphere</span><i data-lucide="chevron-right"></i></button>
         </figcaption>
       </figure>
     </main>
@@ -99,29 +110,59 @@
         <div class="art terrain" aria-hidden="true"></div>
         <div class="label">01 / Computer vision</div>
         <h3><a href="https://github.com/nrashwin04/DisasterRes-Net">DisasterRes-Net <i data-lucide="arrow-up-right"></i></a></h3>
-        <p>I combined deep image features with texture patterns to classify disaster photos by event type, damage severity and usefulness. The model reached 87.03% accuracy on 11,826 held-out images.</p>
+        <p>I combined Inception-ResNet-v2 features with texture patterns to classify disaster photos by event type, damage severity and usefulness. On 11,826 held-out images, the model achieved 87.03% accuracy and 66% macro F1.</p>
         <ul><li>PyTorch</li><li>Scikit-learn</li><li>MLflow</li></ul>
       </article>
       <article>
-        <div class="art field" aria-hidden="true"></div>
+        <div class="art scan" aria-hidden="true">
+          <img src="/structural-mri.jpg" width="800" height="800" loading="lazy" alt="">
+        </div>
         <div class="label">02 / Medical imaging</div>
-        <h3><a href="https://github.com/nrashwin04/autism-spectrum-disorder-detection">Structural MRI research <i data-lucide="arrow-up-right"></i></a></h3>
-        <p>For an autism classification study, I processed brain scans from 1,003 subjects in the ABIDE dataset and compared a fine-tuned neural network with a random forest trained on texture features.</p>
-        <ul><li>EfficientNet-B5</li><li>PyTorch</li><li>Python</li></ul>
+        <h3><a href="https://github.com/nrashwin04/autism-spectrum-disorder-detection">Autism research with MRI <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I processed structural MRI scans from 1,003 ABIDE participants. Using five-fold cross-validation on scan slices, I compared a fine-tuned EfficientNet-B5 with a random forest trained on texture features.</p>
+        <ul><li>PyTorch</li><li>EfficientNet-B5</li><li>Scikit-learn</li></ul>
+      </article>
+      <article>
+        <div class="art support" aria-hidden="true"></div>
+        <div class="label">03 / Human-in-the-loop AI</div>
+        <h3><a href="https://github.com/nrashwin04/human-in-the-loop-support-email-agent">Support email agent <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I built a prototype that turns sample emails into support tickets and routes them to specialists. AI refines a human-written reply using cited documentation, and a reviewer decides whether to send it.</p>
+        <ul><li>OpenAI API</li><li>SQLite</li><li>Streamlit</li></ul>
+      </article>
+      <article>
+        <div class="art investigation" aria-hidden="true"></div>
+        <div class="label">04 / Multi-agent systems</div>
+        <h3><a href="https://github.com/nrashwin04/software_bug_investigation_agent">Bug investigation agent <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>In this prototype, four agents investigate a sample bug report using source code, test results and past issues. A coordinator combines their findings into a report with citations and open questions.</p>
+        <ul><li>Python</li><li>OpenAI API</li><li>JSON</li></ul>
+      </article>
+      <article>
+        <div class="art incidents" aria-hidden="true"></div>
+        <div class="label">05 / Anomaly detection</div>
+        <h3><a href="https://github.com/nrashwin04/payment-api-incident-response-simulator">Payment API simulator <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I simulated five payment API failures, from memory leaks to traffic spikes. I compared Isolation Forest with fixed thresholds on synthetic metrics and tracked each incident through human review.</p>
+        <ul><li>Scikit-learn</li><li>Python</li><li>SQLite</li></ul>
       </article>
       <article>
         <div class="art bars" aria-hidden="true"></div>
-        <div class="label">03 / Explainable AI</div>
+        <div class="label">06 / Explainable AI</div>
         <h3><a href="https://github.com/nrashwin04/explainable-ml-dashboard">Explainable ML dashboard <i data-lucide="arrow-up-right"></i></a></h3>
         <p>Upload a CSV, train a tree-based model and inspect what influenced its predictions. I used SHAP to show how each feature pushes an individual prediction up or down.</p>
         <ul><li>SHAP</li><li>XGBoost</li><li>LightGBM</li></ul>
       </article>
       <article>
-        <div class="art digits" aria-hidden="true"></div>
-        <div class="label">04 / Deep learning</div>
-        <h3><a href="https://github.com/nrashwin04/mnist-digit-recognizer">MNIST digit recognizer <i data-lucide="arrow-up-right"></i></a></h3>
-        <p>I trained a convolutional network to recognize handwritten digits. The app centers each drawing, predicts the digit and shows the probability for all ten possible answers.</p>
-        <ul><li>PyTorch</li><li>Streamlit</li><li>Python</li></ul>
+        <div class="art documents" aria-hidden="true"></div>
+        <div class="label">07 / Retrieval-augmented generation</div>
+        <h3><a href="https://github.com/nrashwin04/pdf-rag-chatbot">PDF RAG chatbot <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>Ask a question across several PDFs and check the passages behind the answer. I built a semantic search pipeline that works with a local model through Ollama or with Claude.</p>
+        <ul><li>LangChain</li><li>ChromaDB</li><li>Ollama</li></ul>
+      </article>
+      <article>
+        <div class="art research" aria-hidden="true"></div>
+        <div class="label">08 / AI agents</div>
+        <h3><a href="https://github.com/nrashwin04/research_assistant_agent">Research assistant <i data-lucide="arrow-up-right"></i></a></h3>
+        <p>I built a web research agent that writes a brief with clickable citations and flags where sources disagree. You can set a date range, choose source types and revisit past reports in the app.</p>
+        <ul><li>OpenAI API</li><li>Streamlit</li><li>SQLite</li></ul>
       </article>
     </div>
   </section>
@@ -138,6 +179,7 @@
         <div><span>2025 – 2027</span><h4>M.Sc. Computer Science (AI)</h4><p>CUSAT, Kochi · 7.94 CGPA</p></div>
         <div><span>2022 – 2025</span><h4>B.Sc. Computer Science</h4><p>Kishinchand Chellaram College, Mumbai · 9.38 CGPA</p></div>
         <h3>Experience</h3>
+        <div><span>Nov 2026 – Present</span><h4>AI Developer Intern</h4><p>Singularis Ventures</p><p>I build AI agent and machine learning prototypes and contribute to the team’s recommendation system.</p></div>
         <div><span>Dec 2025 – Jan 2026</span><h4>Data Entry Assistant · Part-time</h4><p>Veegaland Builders, Kochi</p><p>I checked ERP and Salesforce records against each other and corrected inconsistencies.</p></div>
       </div>
     </div>
