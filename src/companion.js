@@ -45,7 +45,7 @@ const phrases=[
  ['My code is an open book.',gh,'See my repos'],
  ['I’m here for the neural networks.']]
 for (const card of document.querySelectorAll('#projects article[data-reaction]')) {
-  let hoverTimer
+  let hoverTimer, lastTouch = 0
   function reactToProject() {
     clearTimeout(hoverTimer)
     if (death >= 0 || drag || term.open) return
@@ -58,7 +58,16 @@ for (const card of document.querySelectorAll('#projects article[data-reaction]')
   card.querySelector('h3 a').addEventListener('focus', event => {
     if (event.target.matches(':focus-visible')) reactToProject()
   })
-  card.querySelector('.art').addEventListener('click', reactToProject)
+  const art = card.querySelector('.art')
+  art.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch') {
+      lastTouch = performance.now()
+      reactToProject()
+    }
+  })
+  art.addEventListener('click', () => {
+    if (performance.now() - lastTouch > 800) reactToProject()
+  })
 }
 function layout(){
  let r=buddy.getBoundingClientRect()
