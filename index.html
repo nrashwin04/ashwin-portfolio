@@ -9,41 +9,24 @@
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="license" href="/cortex-LICENSE.txt" title="Cortical surface data">
   <link rel="preload" href="/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/runner.png">
+  <link rel="preload" as="image" href="/hoodie.webp">
   <link rel="stylesheet" href="/src/style.css">
+  <link rel="stylesheet" href="/src/companion.css">
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <div class="splash" aria-hidden="true" hidden>
-    <div class="signature">
-      <span>A</span><span class="given"><span>s</span><span>h</span><span>w</span><span>i</span><span>n</span></span><span>N</span><span class="family"><span>a</span><span>i</span><span>r</span><span>.</span></span>
-    </div>
-    <div class="progress"></div>
-  </div>
-  <script>
-    // Start before the 3D renderer loads. Allow direct links and reduced motion to bypass the intro.
-    const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-    if (!location.hash && !prefersReducedMotion.matches) {
-      const splash = document.querySelector('.splash')
-      const events = new AbortController()
-      // Don't leave the page covered if the CSS animation is interrupted.
-      const fallback = setTimeout(dismiss, 3200)
-      function dismiss() {
-        if (events.signal.aborted) return
-        clearTimeout(fallback)
-        events.abort()
-        splash.remove()
-        document.dispatchEvent(new Event('introend'))
-      }
-      splash.hidden = false
-      prefersReducedMotion.addEventListener('change', dismiss, { signal: events.signal })
-      splash.addEventListener('animationend', event => {
-        if (event.target === splash) dismiss()
-      })
-      for (const input of ['click', 'keydown', 'wheel', 'touchmove', 'hashchange']) {
-        window.addEventListener(input, dismiss, { signal: events.signal, passive: true })
-      }
-    }
-  </script>
+  <div class="splash" id="boot" hidden><div id="track"><div id="runner"></div></div><small>LOADING ASHWIN...</small></div>
+<script>
+{
+ const b=document.getElementById('boot')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash){
+ b.hidden=false
+ const dismiss=()=>{if(b.hidden)return;b.classList.add('fade');setTimeout(()=>{b.hidden=true;document.dispatchEvent(new Event('introend'))},220)}
+ b.onclick=dismiss;setTimeout(dismiss,1950)
+ }
+}
+</script>
   <a class="skip" href="#projects">Skip to projects</a>
   <div class="intro" id="home">
     <header class="wrap">
@@ -58,7 +41,9 @@
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
-      </nav>
+      </nav><canvas hidden aria-hidden="true" id="menuFx"></canvas>
+      <button class="pill" id="enter" aria-haspopup="dialog"><b>&gt;_</b> Terminal</button>
+
       <a class="pill resume" href="/Ashwin-Salil-Nair.pdf?v=2026-12" target="_blank" rel="noopener">Resume <i data-lucide="arrow-up-right"></i></a>
       <button aria-expanded="false" aria-controls="nav" aria-label="Toggle menu" id="menu"><i data-lucide="menu"></i><i data-lucide="x"></i></button>
     </header>
@@ -79,13 +64,13 @@
         <div class="model">
           <span class="plus tl"></span><span class="plus tr"></span>
           <span class="plus bl"></span><span class="plus br"></span>
-          <canvas tabindex="0" role="application" aria-label="Morphing 3D sculpture: particle sphere, AN monogram, brain and neural network. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
+          <canvas tabindex="0" role="application" aria-label="Morphing 3D sculpture: particle sphere, Ashwin, eye, brain and neural network. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
         </div>
         <figcaption>
           <i data-lucide="move-3d"></i> Drag to rotate
           <button id="motion" aria-label="Pause animation"><i data-lucide="pause"></i><i data-lucide="play"></i></button>
           <button id="reset" aria-label="Reset sculpture" title="Reset sculpture"><i data-lucide="rotate-ccw"></i></button>
-          <button id="shape" aria-label="Next shape" title="Next shape"><span>Sphere</span><i data-lucide="chevron-right"></i></button>
+          <button id="shape" aria-label="Next shape" title="Next shape"><span>Ashwin</span><i data-lucide="chevron-right"></i></button>
         </figcaption>
       </figure>
     </main>
@@ -193,5 +178,21 @@
       <a href="#home" class="link">Back to top <i data-lucide="arrow-up"></i></a>
     </div>
   </footer>
+<img id="fly" alt="" hidden src="/brim.png"><div hidden id="target"></div><div id="pal">
+ <div id="say" role="status" hidden></div>
+ <button id="buddy" aria-label="Talk to pixel Ashwin"><canvas id="bodySprite" width="192" height="224"></canvas></button>
+</div>
+<dialog id="term" aria-label="Ashwin’s terminal">
+ <div id="termInner">
+  <div id="bar"><strong>&gt;_</strong> ashwin@portfolio <button type="button" id="exit" autofocus>Close ×</button></div>
+  <div id="stage">
+   <div id="feed" aria-live="polite"></div>
+   <aside><canvas id="face" width="128" height="112"></canvas><span id="quip"></span></aside>
+  </div>
+  <div id="cmds"></div>
+  <form id="cli"><label for="cmd">~ $</label><input id="cmd" enterkeyhint="go" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Type a command"><button aria-label="Run command">↵</button></form>
+ </div>
+ <canvas id="puller" width="192" height="224"></canvas>
+</dialog>
 </body>
 </html>

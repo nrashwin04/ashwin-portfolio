@@ -1,6 +1,6 @@
 import { cortexData } from './cortex.js'
 
-export function createParticleModels(logoPath) {
+export function createParticleModels() {
   const { sin, cos, sqrt, PI, min, max } = Math;
   const tau = 2 * PI;
   const clamp = x => max(0, min(1, x));
@@ -27,10 +27,14 @@ export function createParticleModels(logoPath) {
     }
   }
 
-  const logo = new Path2D(logoPath);
-  logo.moveTo(90, 37);
-  logo.arc(85, 37, 5, 0, tau);
-  const sampler = document.createElement('canvas').getContext('2d');
+
+  const eyeKind=new Uint8Array(count),eyeLight=new Float32Array(count),eye=cloud(), label=document.createElement('canvas')
+  label.width=1000; label.height=300
+  const sampler=label.getContext('2d')
+  sampler.font='900 276px Arial, sans-serif'
+  sampler.textAlign='center'
+  sampler.fillText('Ashwin',500,249,975)
+  const mask=sampler.getImageData(0,0,1000,300).data
   for (let i = 0; i < count; i++) {
     const j = i * 3;
     noise[i] = random();
@@ -42,10 +46,46 @@ export function createParticleModels(logoPath) {
     const theta = i * 2.39996323 + .28 * sin(9*y);
     globe.set([r*cos(theta), y, r*sin(theta)], j);
 
-    let x, h;
-    do { x = random()*90; h = random()*44; } while (!sampler.isPointInPath(logo, x, h));
-    const depth = random() < .52 ? (random() < .5 ? -1 : 1) : 2 * random() - 1;
-    letters.set([(x-45)/43, (h-22)/43, depth*.12], j);
+
+    let x,h;
+    do{x=random()*1000|0;h=random()*300|0}while(mask[(1000*h+x)*4+3]<125);
+    letters.set([(x-500)/452,(h-150)/452,(random()-.5)*.092],j)
+    // Give the eye its own random stream so the other models keep their points.
+    const q=random(),ang=tau*random(),X=random()*2-1,side=random()<.5?-1:1
+    let ex,ey,ez,kind=0,intensity=1
+    const rise=Math.pow(1-X*X,.87)
+    const top=-.505*rise-.048*X, bottom=.423*rise-.048*X
+    if(q<.22){
+      const upper=side<0
+      const ridge=(upper?top:bottom)
+      const depth=random()
+      ex=X;ey=ridge+side*rise*(depth-.32)*(upper?.063:.034)
+      ez=.28*rise+.027*(1-depth)
+      intensity=(upper?.98:.81)-depth*.35
+      kind=1
+    }else if(q<.29){
+      ex=X;ey=top-.12*rise+.012*random();ez=.16*rise
+      kind=2;intensity=.56*rise
+    }else if(q<.46){
+      ex=X;ey=top+(bottom-top)*random();ez=.327*rise-.29*ey*ey
+      kind=3;intensity=.09+.24*Math.abs(X)+.12*noise[i]
+    }else if(q<.955){
+      // Curved radial fibres, inner collarette, outer limbal ring and a dark pupil.
+      const ray=Math.floor(ang*158/tau), phase=ray*tau/158
+      const inner=.171+.008*sin(phase*13), outer=.374+.006*sin(phase*23)
+      const f=random(), edge=q<.52, rim=q>=.52&&q<.57
+      const r=edge?.393+f*.011:rim?.164+f*.009:inner+(outer-inner)*f
+      const theta=phase+(random()-.5)*.012+.022*sin(6*f+phase*9)+.065*f
+      ex=r*cos(theta);ey=r*sin(theta)-.036;ez=.428-.46*r*r
+      intensity=edge?.92:rim?.81:(.56+.31*sin(phase*67)+.11*sin(phase*37)+.12*sin(f*15+phase*8))*(.88-.27*sin(theta))
+      kind=4
+    }else{
+      const big=q<.99, r=sqrt(random())*(big?.048:.021)
+      ex=(big?-.112:-.033)+r*cos(ang);ey=(big?-.17:-.214)+r*sin(ang);ez=.455
+      kind=5
+    }
+    eyeKind[i]=kind;eyeLight[i]=intensity
+    eye.set([ex,ey,ez],j)
 
     const [a,b] = links[i % links.length];
     const u = random();
@@ -55,8 +95,8 @@ export function createParticleModels(logoPath) {
     }
   }
 
-  const shapes = [brain, network, globe, letters];
-  const names = ['Brain', 'Network', 'Sphere', 'AN'];
+  const shapes = [brain, network, globe, letters, eye];
+  const names = ['Brain', 'Network', 'Sphere', 'Ashwin', 'Eye'];
   const period = 5;
   const phase = t => Math.floor(t / period) % shapes.length;
   function camera(yaw, pitch) {
@@ -96,7 +136,9 @@ export function createParticleModels(logoPath) {
     const blend = ease(u);
     const weight = shape => a === shape ? 1-blend : b === shape ? blend : 0;
     const cortex = weight(brain), sphere = weight(globe), mark = weight(letters);
-    const networkWeight = weight(network);
+    const networkWeight = weight(network),vision=weight(eye);
+    const gazeX=.085*Math.tanh(3*sin(t*2.3))+.038*(pointer?.x||0),gazeY=.038*sin(t*2.7)
+    const blink=vision*.95*Math.exp(-(((t%period-2.35)/.095)**2))
     const view = camera(yaw - .42*cortex + .24*sin(t*.59) + sphere*(t % (period*shapes.length))*.14 - mark*.14,
       pitch - .32*cortex + .095*sin(t*.7) - mark*.1);
     const [c,s,v,w] = view;
@@ -109,6 +151,10 @@ export function createParticleModels(logoPath) {
       let x = a[j] + f*(b[j]-a[j]) + arc*globe[j];
       let y = a[j+1] + f*(b[j+1]-a[j+1]) + arc*globe[j+1];
       let z = a[j+2] + f*(b[j+2]-a[j+2]) + arc*globe[j+2];
+      if(vision){
+        if(eyeKind[i]>=4){x+=vision*gazeX;y+=vision*gazeY}
+        y+=blink*(-.048*x-y)
+      }
       if (mark) {
         const scatter = mark * (.008 + .23*ease((n-.91)*12)*(.5+.5*sin(t*1.7+n*52)));
         x += scatter*globe[j]; y += scatter*globe[j+1]; z += scatter*globe[j+2];
@@ -118,7 +164,7 @@ export function createParticleModels(logoPath) {
       const pz = (w*y + v*d)*size;
       if (pointer) {
         const dx = px-pointer.x, dy = py-pointer.y;
-        const force = clamp(1 - (dx*dx + dy*dy)*10) ** 2 * pointer.power;
+        const force = clamp(1 - (dx*dx + dy*dy)*10) ** 2 * pointer.power*(1-vision);
         px += force*(dx*.75 + globe[j]*(.042+mark*.24));
         py += force*(dy*.75 + globe[j+1]*(.042+mark*.24));
       }
@@ -162,7 +208,14 @@ export function createParticleModels(logoPath) {
         brightness *= 1 + sphere*(.57*band - .15);
         if (band > .5) accent = true;
       }
-      if (networkWeight) brightness *= 1 - .55*networkWeight;
+      if(vision){
+        const kind=eyeKind[i]
+        let lit=eyeLight[i]
+        if(kind===3&&(eye[j]-gazeX)**2+(eye[j+1]+.036-gazeY)**2<.173)lit=0
+        if(kind>=4)lit*=1-blink
+        brightness+=vision*(lit-brightness)
+        if(vision>.35)accent=kind===4?n>.085:kind===1?n>.28:kind===2
+      } if (networkWeight) brightness *= 1 - .55*networkWeight;
       if (mark && z < -.07) { accent = true; brightness *= .8; }
       if (brightness < .05) continue;
       const radius = base*(.73 + n*.68 + z*.18 + cortex*.26);

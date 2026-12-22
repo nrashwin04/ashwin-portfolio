@@ -1,3 +1,4 @@
+import { initCompanion } from './companion.js'
 import { createIcons, Menu, X, ArrowUpRight, ArrowDown, ArrowUp, Move3d, RotateCcw, Pause, Play, ChevronRight } from 'lucide'
 import { siPython, siPytorch, siTensorflow, siOpencv, siFastapi, siDocker, siGithub } from 'simple-icons'
 import { initSculpture } from './sculpture.js'
@@ -13,21 +14,5 @@ for (const el of document.querySelectorAll('[data-brand]')) {
   }
 }
 
-const menu = document.querySelector('#menu')
-const nav = document.querySelector('#nav')
-function toggleMenu(open) {
-  menu.setAttribute('aria-expanded', open)
-  nav.classList.toggle('open', open)
-}
-menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')))
-document.addEventListener('click', event => {
-  if (!menu.contains(event.target)) toggleMenu(false)
-})
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && nav.classList.contains('open')) {
-    toggleMenu(false)
-    menu.focus()
-  }
-})
-
+initCompanion()
 initSculpture(document.querySelector('.model canvas'))

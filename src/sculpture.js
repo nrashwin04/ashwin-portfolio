@@ -1,15 +1,13 @@
 import { createParticleModels } from './particles.js'
 
 export function initSculpture(canvas) {
-  const { particles, phase, period, names } = createParticleModels(
-    document.querySelector('.mark path').getAttribute('d')
-  )
+  const { particles, phase, period, names } = createParticleModels()
   const ctx = canvas.getContext('2d')
   const accent = getComputedStyle(canvas).getPropertyValue('--yellow').trim()
   const motion = document.querySelector('#motion')
   const shape = document.querySelector('#shape')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const start = names.indexOf('Sphere') * period
+  const start = names.indexOf('Ashwin') * period
   let time = start, yaw = 0, pitch = 0
   let drag = null, pointer = null, visible = false, paused = reduced.matches
   let previous = 0, frame = 0
