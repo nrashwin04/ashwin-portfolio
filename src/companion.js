@@ -44,6 +44,22 @@ const phrases=[
  ['Want to build something together?',li,'Say hi on LinkedIn'],
  ['My code is an open book.',gh,'See my repos'],
  ['I’m here for the neural networks.']]
+for (const card of document.querySelectorAll('#projects article[data-reaction]')) {
+  let hoverTimer
+  function reactToProject() {
+    clearTimeout(hoverTimer)
+    if (death >= 0 || drag || term.open) return
+    bubble(card.dataset.reaction, '', '', -1, 4300)
+  }
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') hoverTimer = setTimeout(reactToProject, 500)
+  })
+  card.addEventListener('pointerleave', () => clearTimeout(hoverTimer))
+  card.querySelector('h3 a').addEventListener('focus', event => {
+    if (event.target.matches(':focus-visible')) reactToProject()
+  })
+  card.querySelector('.art').addEventListener('click', reactToProject)
+}
 function layout(){
  let r=buddy.getBoundingClientRect()
  say.style.right=Math.min(0,r.right-say.offsetWidth-8)+'px'
@@ -205,7 +221,7 @@ const responses={
  help:['Here’s the map. Pick a command.',0,'whoami · about · skills · projects · experience · education · contact · resume · github · linkedin · clear · exit'],
  whoami:['Hey, that’s me!',47,'Ashwin Salil Nair\nM.Sc. Computer Science (AI) at CUSAT\nAI Developer Intern at Singularis Ventures'],
  about:['I like teaching machines to see.',3,'I work on computer vision, AI agents and recommendation systems. Try projects to explore my work.'],
- skills:['These are my go-to tools.',2,'Languages   Python, SQL\nML          PyTorch, TensorFlow, scikit-learn\nVision      OpenCV, CNNs\nApps        FastAPI, Flask, Streamlit\nTools       Git, Docker, MLflow'],
+ skills:['These are my go-to tools.',2,'Languages   Python, SQL\nML          PyTorch, TensorFlow, scikit-learn\nVision      OpenCV, CNNs\nApps        FastAPI, Flask, Streamlit\nTools       Git, Docker, MLflow\nCurrently learning: Rust'],
  projects:['Eight projects. Pick one to see the code.',47,'Selected projects'],
  education:['Still learning!',1,'M.Sc. Computer Science (AI) · CUSAT · 2025–2027\nB.Sc. Computer Science · KC College · 2022–2025'],
  experience:['Here’s where I’ve worked.',0,'Singularis Ventures · AI Developer Intern\nVeegaland Builders · Data Entry Assistant'],

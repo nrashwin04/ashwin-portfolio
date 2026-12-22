@@ -95,8 +95,37 @@ export function createParticleModels() {
     }
   }
 
-  const shapes = [brain, network, globe, letters, eye];
-  const names = ['Brain', 'Network', 'Sphere', 'Ashwin', 'Eye'];
+  const avatar = letters.slice()
+  const avatarColors = []
+  const sheet = new Image()
+  sheet.onload = () => {
+    // The first atlas cell contains the standing companion with his straw hat.
+    const canvas = document.createElement('canvas')
+    canvas.width = 96
+    canvas.height = 112
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(sheet, 0, 0, 192, 224, 0, 0, 96, 112)
+    const rgba = ctx.getImageData(0, 0, 96, 112).data
+    const pixels = []
+    const colors = new Map()
+    for (let offset = 0; offset < rgba.length; offset += 4) {
+      if (rgba[offset + 3] < 160) continue
+      const pixel = offset / 4
+      const rgb = (rgba[offset] << 16) | (rgba[offset + 1] << 8) | rgba[offset + 2]
+      if (!colors.has(rgb)) colors.set(rgb, '#' + rgb.toString(16).padStart(6, '0'))
+      pixels.push([pixel % 96, Math.floor(pixel / 96), colors.get(rgb)])
+    }
+    if (!pixels.length) return
+    for (let i = 0; i < count; i++) {
+      const [x, y, color] = pixels[Math.floor(random() * pixels.length)]
+      avatar.set([(x - 48 + random()) / 53, (y - 57 + random()) / 53,
+        .08 * (1 - ((x - 48) / 44) ** 2) + random() * .025], i * 3)
+      avatarColors[i] = color
+    }
+  }
+  sheet.src = '/hoodie.webp'
+  const shapes = [brain, network, avatar, letters, eye];
+  const names = ['Brain', 'Network', 'Pixel Ashwin', 'Ashwin', 'Eye'];
   const period = 5;
   const phase = t => Math.floor(t / period) % shapes.length;
   function camera(yaw, pitch) {
@@ -135,15 +164,15 @@ export function createParticleModels() {
     const a = shapes[index], b = shapes[(index + 1) % shapes.length];
     const blend = ease(u);
     const weight = shape => a === shape ? 1-blend : b === shape ? blend : 0;
-    const cortex = weight(brain), sphere = weight(globe), mark = weight(letters);
+    const cortex = weight(brain), avatarWeight = weight(avatar), mark = weight(letters);
     const networkWeight = weight(network),vision=weight(eye);
     const gazeX=.085*Math.tanh(3*sin(t*2.3))+.038*(pointer?.x||0),gazeY=.038*sin(t*2.7)
     const blink=vision*.95*Math.exp(-(((t%period-2.35)/.095)**2))
-    const view = camera(yaw - .42*cortex + .24*sin(t*.59) + sphere*(t % (period*shapes.length))*.14 - mark*.14,
+    const view = camera(yaw - .42*cortex + .24*sin(t*.59) - mark*.14,
       pitch - .32*cortex + .095*sin(t*.7) - mark*.1);
     const [c,s,v,w] = view;
     zMap.fill(-2);
-    const size = 1 - .145*sphere;
+    const size = 1;
     for (let i = 0; i < count; i++) {
       const j = i*3, n = noise[i];
       const f = ease(u*1.33 - n*.33);
@@ -203,11 +232,7 @@ export function createParticleModels() {
         if (visible > .65 && n > .989) firing.push([x,y,z,pulse]);
         if (pulse > .45 && n > .4) accent = true;
       }
-      if (sphere) {
-        const band = sin(y*26 + x*4 + z*7 + t*1.6);
-        brightness *= 1 + sphere*(.57*band - .15);
-        if (band > .5) accent = true;
-      }
+      brightness += avatarWeight * (.97 - brightness);
       if(vision){
         const kind=eyeKind[i]
         let lit=eyeLight[i]
@@ -218,9 +243,9 @@ export function createParticleModels() {
       } if (networkWeight) brightness *= 1 - .55*networkWeight;
       if (mark && z < -.07) { accent = true; brightness *= .8; }
       if (brightness < .05) continue;
-      const radius = base*(.73 + n*.68 + z*.18 + cortex*.26);
+      const radius = avatarWeight * .013 + base*(.73 + n*.68 + z*.18 + cortex*.26);
       ctx.globalAlpha = clamp(brightness);
-      ctx.fillStyle = accent ? color : '#f1f7ff';
+      ctx.fillStyle = avatarWeight > .5 && avatarColors[i] ? avatarColors[i] : accent ? color : '#f1f7ff';
       ctx.fillRect(x-radius*.5,y-radius*.5,radius,radius);
     }
 

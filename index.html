@@ -64,7 +64,7 @@
         <div class="model">
           <span class="plus tl"></span><span class="plus tr"></span>
           <span class="plus bl"></span><span class="plus br"></span>
-          <canvas tabindex="0" role="application" aria-label="Morphing 3D sculpture: particle sphere, Ashwin, eye, brain and neural network. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
+          <canvas tabindex="0" role="application" aria-label="Morphing 3D sculpture: pixel character, Ashwin, eye, brain and neural network. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
         </div>
         <figcaption>
           <i data-lucide="move-3d"></i> Drag to rotate
@@ -91,14 +91,14 @@
       <a href="https://github.com/nrashwin04?tab=repositories" class="link">All repositories <i data-lucide="arrow-up-right"></i></a>
     </div>
     <div class="projects">
-      <article>
+      <article data-reaction="I used this to spot disaster damage in photos.">
         <div class="art terrain" aria-hidden="true"></div>
         <div class="label">01 / Computer vision</div>
         <h3><a href="https://github.com/nrashwin04/DisasterRes-Net">DisasterRes-Net <i data-lucide="arrow-up-right"></i></a></h3>
         <p>I combined Inception-ResNet-v2 features with texture patterns to classify disaster photos by event type, damage severity and usefulness. On 11,826 held-out images, the model achieved 87.03% accuracy and 66% macro F1.</p>
         <ul><li>PyTorch</li><li>Scikit-learn</li><li>MLflow</li></ul>
       </article>
-      <article>
+      <article data-reaction="I compared two ways to classify MRI scans.">
         <div class="art scan" aria-hidden="true">
           <img src="/structural-mri.jpg" width="800" height="800" loading="lazy" alt="">
         </div>
@@ -107,42 +107,42 @@
         <p>I processed structural MRI scans from 1,003 ABIDE participants. Using five-fold cross-validation on scan slices, I compared a fine-tuned EfficientNet-B5 with a random forest trained on texture features.</p>
         <ul><li>PyTorch</li><li>EfficientNet-B5</li><li>Scikit-learn</li></ul>
       </article>
-      <article>
+      <article data-reaction="This one drafts a reply, then waits for a human to approve it.">
         <div class="art support" aria-hidden="true"></div>
         <div class="label">03 / Human-in-the-loop AI</div>
         <h3><a href="https://github.com/nrashwin04/human-in-the-loop-support-email-agent">Support email agent <i data-lucide="arrow-up-right"></i></a></h3>
         <p>I built a prototype that turns sample emails into support tickets and routes them to specialists. AI refines a human-written reply using cited documentation, and a reviewer decides whether to send it.</p>
         <ul><li>OpenAI API</li><li>SQLite</li><li>Streamlit</li></ul>
       </article>
-      <article>
+      <article data-reaction="Four agents follow the clues behind a bug report.">
         <div class="art investigation" aria-hidden="true"></div>
         <div class="label">04 / Multi-agent systems</div>
         <h3><a href="https://github.com/nrashwin04/software_bug_investigation_agent">Bug investigation agent <i data-lucide="arrow-up-right"></i></a></h3>
         <p>In this prototype, four agents investigate a sample bug report using source code, test results and past issues. A coordinator combines their findings into a report with citations and open questions.</p>
         <ul><li>Python</li><li>OpenAI API</li><li>JSON</li></ul>
       </article>
-      <article>
+      <article data-reaction="I broke a simulated payment API five ways to see which alerts fired.">
         <div class="art incidents" aria-hidden="true"></div>
         <div class="label">05 / Anomaly detection</div>
         <h3><a href="https://github.com/nrashwin04/payment-api-incident-response-simulator">Payment API simulator <i data-lucide="arrow-up-right"></i></a></h3>
         <p>I simulated five payment API failures, from memory leaks to traffic spikes. I compared Isolation Forest with fixed thresholds on synthetic metrics and tracked each incident through human review.</p>
         <ul><li>Scikit-learn</li><li>Python</li><li>SQLite</li></ul>
       </article>
-      <article>
+      <article data-reaction="Pick a prediction and I’ll show you which features influenced it.">
         <div class="art bars" aria-hidden="true"></div>
         <div class="label">06 / Explainable AI</div>
         <h3><a href="https://github.com/nrashwin04/explainable-ml-dashboard">Explainable ML dashboard <i data-lucide="arrow-up-right"></i></a></h3>
         <p>Upload a CSV, train a tree-based model and inspect what influenced its predictions. I used SHAP to show how each feature pushes an individual prediction up or down.</p>
         <ul><li>SHAP</li><li>XGBoost</li><li>LightGBM</li></ul>
       </article>
-      <article>
+      <article data-reaction="Ask your PDFs a question, then check the passage behind the answer.">
         <div class="art documents" aria-hidden="true"></div>
         <div class="label">07 / Retrieval-augmented generation</div>
         <h3><a href="https://github.com/nrashwin04/pdf-rag-chatbot">PDF RAG chatbot <i data-lucide="arrow-up-right"></i></a></h3>
         <p>Ask a question across several PDFs and check the passages behind the answer. I built a semantic search pipeline that works with a local model through Ollama or with Claude.</p>
         <ul><li>LangChain</li><li>ChromaDB</li><li>Ollama</li></ul>
       </article>
-      <article>
+      <article data-reaction="Give it a topic and it brings back a brief with sources.">
         <div class="art research" aria-hidden="true"></div>
         <div class="label">08 / AI agents</div>
         <h3><a href="https://github.com/nrashwin04/research_assistant_agent">Research assistant <i data-lucide="arrow-up-right"></i></a></h3>
@@ -156,7 +156,7 @@
       <div>
         <div class="label"><span class="star"></span> About me</div>
         <h2>Based in<br>Kochi, India.</h2>
-        <p>I’m Ashwin, a computer science graduate from Mumbai, now pursuing a master’s in AI at CUSAT. I like working on both sides of a model, from cleaning the data to designing the interface someone will use to explore its predictions.</p>
+        <p>I’m Ashwin, a computer science graduate from Mumbai, now pursuing a master’s in AI at CUSAT. I like working on both sides of a model, from cleaning the data to designing the interface someone will use to explore its predictions. I’m currently learning Rust.</p>
         <p>Outside the lab, I’ve led technical operations for Kiran and managed event coverage for Fiestron at K.C. College.</p>
       </div>
       <div class="history">
