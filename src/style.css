@@ -137,7 +137,7 @@ h2 { font-size: clamp(54px,6.1vw,100px); letter-spacing: -.03em; font-weight: 65
 .link:hover svg, article:hover h3 svg { transform: translate(3px,-3px); }
 .projects, .bio { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 72px 4vw; }
 article { position: relative; display: flex; flex-direction: column; }
-.art { --paper: #151513; position: relative; overflow: hidden; background: radial-gradient(#393932 .75px, transparent 1px) center / 14px 14px var(--paper); border: 1px solid #ffffff1a; color: var(--yellow); aspect-ratio: 2; margin-bottom: 28px; border-radius: 16px; }
+.art { z-index: 1; --paper: #151513; position: relative; overflow: hidden; background: radial-gradient(#393932 .75px, transparent 1px) center / 14px 14px var(--paper); border: 1px solid #ffffff1a; color: var(--yellow); aspect-ratio: 2; margin-bottom: 28px; border-radius: 16px; }
 .art svg, .art img { display: block; width: 100%; height: 100%; transition: transform .5s; }
 article:hover .art :is(svg, img) { transform: scale(1.06); }
 .scan { isolation: isolate; }
