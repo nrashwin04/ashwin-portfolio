@@ -1,3 +1,4 @@
+import { wrapBrim, wrapRunner } from './hat.js'
 import { themePoses, searchFrames, glareFrames, reactionMs } from './theme-poses.js'
 import { extendAtlas } from './extend-atlas.js'
 export function initCompanion(){
@@ -535,10 +536,22 @@ function tick(now){
  if(now-lastFrame>=32){if(term.open)portrait(now);else onPage(now);lastFrame=now}
  requestAnimationFrame(tick)
 }
+wrapRunner($("runner"))
 atlas.onload=()=>{
  for(let i=0;i<160;i++){
  let c=document.createElement('canvas');c.width=192;c.height=224
  c.getContext('2d').drawImage(atlas,i%8*192,Math.floor(i/8)*224,192,224,0,0,192,224)
+ if(i<80){
+  const ctx=c.getContext("2d")
+  if([45,46,64,65].includes(i)){
+   // The original brim cutout also removed part of the raised hands.
+   ctx.save();ctx.globalCompositeOperation="destination-over"
+   const top=i===45?102:i===64?88:94
+   ctx.drawImage(atlas,i%8*192,(Math.floor(i/8)+10)*224+top,192,42,0,top,192,42)
+   ctx.restore()
+  }
+  wrapBrim(ctx,i)
+ }
  frames.push(c)
  }
  extendAtlas(frames,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}))
