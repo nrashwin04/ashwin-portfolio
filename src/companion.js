@@ -487,11 +487,10 @@ function updateTorch(){
  torch.title=lit?'Switch to dark mode':'Switch to light mode'
 }
 updateTorch()
-torch.onclick=()=>{
- const dark=root.dataset.theme!=='dark'
+function applyTheme(dark){
  root.dataset.theme=dark?'dark':'light'
  try{localStorage.setItem('portfolio-theme',root.dataset.theme)}catch{}
- document.querySelector('meta[name="theme-color"]').content=dark?'#0a0a09':'#faf9f3'
+ document.querySelector('meta[name="theme-color"]').content=dark?'#0a0a09':'#fdfbd4'
  updateTorch()
  document.dispatchEvent(new Event('themechange'))
  if(death>=0||drag?.active)return
@@ -500,6 +499,23 @@ torch.onclick=()=>{
  seated=0
  pose('crouch')
  bubble(dark?'Hey! Who turned off the lights?':'Aaah! My eyes burn!')
+}
+let wave,requestedDark=root.dataset.theme==='dark'
+torch.onclick=()=>{
+ if(wave)wave.skipTransition()
+ requestedDark=!requestedDark
+ const dark=requestedDark
+ if(reduce.matches||!document.startViewTransition)return applyTheme(dark)
+ const lens=torch.querySelector('.lens').getBoundingClientRect()
+ const x=lens.left+lens.width/2,y=lens.top+lens.height/2
+ const reach=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))
+ root.style.setProperty('--lamp-x',x+'px')
+ root.style.setProperty('--lamp-y',y+'px')
+ root.style.setProperty('--reach',Math.ceil(reach)+'px')
+ const current=document.startViewTransition(()=>{if(dark===requestedDark)applyTheme(dark)})
+ wave=current
+ current.ready.catch(()=>{}) // A second click can interrupt the snapshot.
+ current.finished.then(()=>{if(wave===current)wave=null})
 }
 $('enter').onclick=()=>toggle(true)
 $('exit').onpointerdown=e=>{if(e.button===0){e.preventDefault();toggle(false)}}
