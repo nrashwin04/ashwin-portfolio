@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ashwin Salil Nair — AI &amp; Machine Learning</title>
-  <meta name="theme-color" content="#fdfbd4">
+  <meta name="theme-color" content="#0a0a09">
   <script>
     try {
-      if (localStorage.getItem('portfolio-theme') === 'dark') {
-        document.documentElement.dataset.theme = 'dark'
-        document.querySelector('meta[name="theme-color"]').content = '#0a0a09'
+      if (localStorage.getItem('portfolio-theme') === 'light') {
+        document.documentElement.dataset.theme = "light"
+        document.querySelector('meta[name="theme-color"]').content = "#fdfbd4"
       }
     } catch {}
   </script>
@@ -44,7 +44,7 @@
           <circle cx="85" cy="37" r="5"/>
         </svg>
       </a>
-      <button id="torch" type="button" aria-label="Light mode" aria-pressed="true">
+      <button id="torch" type="button" aria-label="Light mode" aria-pressed="false">
         <svg viewBox="0 0 24 24" width="38" height="38" shape-rendering="crispEdges" aria-hidden="true">
           <g transform="rotate(45 12 12)">
             <path class="beam" fill="#ffa900" d="M11 -2h2v4h-2zM5 0h2v2H5zM7 2h2v2H7zm10-2h2v2h-2zm-2 2h2v2h-2z"/>

@@ -1,3 +1,4 @@
+import { themePoses, searchFrames, glareFrames, reactionMs } from './theme-poses.js'
 import { extendAtlas } from './extend-atlas.js'
 export function initCompanion(){
 const menu = document.querySelector('#menu')
@@ -197,8 +198,13 @@ function resting(now){
  paint(sprite,(nap.healing?88:96)+cycle)
  return true
 }
-const toned=new Map()
+const toned=new Map(), reactions=new Map()
 function frameFor(i,wearing=hat){
+ if(i>=104){
+  const dark=i>=120,key=Number(wearing)*2+Number(dark)
+  if(!reactions.has(key))reactions.set(key,themePoses((n,bare)=>frameFor(n,bare?false:wearing),dark))
+  return reactions.get(key)[(i-104)%16]
+ }
  if(i>=80)return frames[160+(wearing?0:24)+i-80]
  const key=i+(wearing?0:80)
  if(i<48)return frames[key]
@@ -275,7 +281,8 @@ function fallen(dt){
  paint(sprite,0);pose('wave');bubble('Hi, I’m back again.', '', '',5,2700)
 }
 const moves={
- crouch:[0,4,44,44,36,36,36,36,36,36,44,44,4,0],
+ glare:glareFrames.map(i=>104+i),
+ search:searchFrames.map(i=>120+i),
  refreshed:[39,38,37,36,43,44,45,46,47,45,0],
  wave:[8,9,10,11,12,13,12,11,12,13,14,15],
  heart:[72,73,74,75,76,77,78,79],
@@ -299,11 +306,11 @@ function onPage(now){
  }
  if(resting(now))return
  if(taps<=5&&taps&&dt>12000){taps=0;buddy.dataset.taps=0}
- let speed=mode==='hurt'?92:mode==='land'?76:mode==='dash'?85:110
+ let speed=(mode==='search'||mode==='glare')?reactionMs/moves[mode].length:mode==='hurt'?92:mode==='land'?76:mode==='dash'?85:110
  let seq=moves[mode],idx=Math.floor(t/speed)
  if(now<modeAt&&seated)i=bend[Math.min(seated,Math.ceil((modeAt-now)/105))]
  else if(seq&&idx>=0&&idx<seq.length){
- seated=0;i=mode==='crouch'&&reduce.matches?36:seq[idx]
+ seated=0;i=reduce.matches&&seq[0]>=104?seq[6]:seq[idx]
  let u=t/(seq.length*speed)
  if(!reduce.matches){
 
@@ -497,8 +504,8 @@ function applyTheme(dark){
  activity=clock()
  if(sleep)wake(activity,false)
  seated=0
- pose('crouch')
- bubble(dark?'Hey! Who turned off the lights?':'Aaah! My eyes burn!')
+ pose(dark?'search':'glare')
+ bubble(dark?'Hey! Who turned off the lights?':'Aaah! My eyes burn!','','',-1,reactionMs)
 }
 let wave,requestedDark=root.dataset.theme==='dark'
 torch.onclick=()=>{
@@ -536,7 +543,7 @@ atlas.onload=()=>{
  }
  extendAtlas(frames,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}))
  activity=modeAt=clock();requestAnimationFrame(tick)
- setTimeout(()=>{if(mode!=='crouch'&&!term.open&&!drag&&!taps&&!positioned&&death<0)bubble('Tap me or drag my hoodie!', '', '',-1,4600)},2200)
+ setTimeout(()=>{if(mode!=='search'&&mode!=='glare'&&!term.open&&!drag&&!taps&&!positioned&&death<0)bubble('Tap me or drag my hoodie!', '', '',-1,4600)},2200)
 }
 atlas.onerror=()=>{buddy.hidden=true}
 atlas.src='/hoodie.webp'
