@@ -1,3 +1,4 @@
+import { extendAtlas } from './extend-atlas.js'
 export function initCompanion(){
 const menu = document.querySelector('#menu')
 const nav = document.querySelector('#nav')
@@ -48,7 +49,7 @@ for (const card of document.querySelectorAll('#projects article[data-reaction]')
   let hoverTimer, lastTouch = 0
   function reactToProject() {
     clearTimeout(hoverTimer)
-    if (death >= 0 || drag || term.open) return
+    if (sleep || taps>5 || death >= 0 || drag || term.open) return
     bubble(card.dataset.reaction, '', '', -1, 4300)
   }
   card.addEventListener('pointerenter', event => {
@@ -96,7 +97,7 @@ function toss(){
 }
 function lift(){
  if(!drag||drag.active)return
- drag.active=true;drag.at=clock();say.hidden=true;target.hidden=false;pal.classList.add('held')
+ sleep=false;nap=null;drag.active=true;drag.at=clock();say.hidden=true;target.hidden=false;pal.classList.add('held')
  drag.swing=0;drag.prev=clock();drag.moved=clock()
  buddy.style.setProperty('--swing','0deg')
  grip(drag.x,drag.y)
@@ -138,8 +139,12 @@ buddy.onpointerup=buddy.onpointercancel=buddy.onlostpointercapture=drop
 buddy.onclick=e=>{
  if(death>=0||!frames.length||clock()<ignoreClick)return
  let now=clock()
- if(now-hit>12000)taps=0
+ if(sleep){wake(now,false);return}
+ if(now-hit>12000&&taps<=5)taps=0
  hit=now;activity=now;taps++;buddy.dataset.taps=taps
+ if(taps>=6){
+ sprite.canvas.animate([{filter:'drop-shadow(0 0 8px #ff2020) drop-shadow(0 0 5px red)'},{filter:'drop-shadow(0 0 0 transparent)'}],{duration:460})
+ }
  if(taps===10){
  clearTimeout(hideTimer);say.hidden=true;say.replaceChildren();pieces()
  death=now;buddy.setAttribute('aria-disabled','true');return
@@ -148,37 +153,129 @@ buddy.onclick=e=>{
  let line=phrases[quote++%phrases.length];bubble(...(!hat&&line===phrases[4]?["My hat went flying!"]:line))
  pose(['wave','heart','stretch','hop','dash','bow','cheer'][serial++%7])
  }else{
- bubble(['Ouch!','Hey, easy!','My pixels!','One heart left…'][taps-6],'','',10-taps,2500)
+ bubble(pick([['Ouch!','Hey, easy!','That tickled. Almost.'],['My pixels!','Watch the glasses!','Hoodie armor failed.'],['Two hearts left!','I need a break.','That one hurt!'],['One heart left…','Last pixel standing!','Mercy?']][taps-6]),'','',10-taps,2500)
  pose('hurt')
  }
+ if(taps>5)seated=0
  if(seated){standAt=now;modeAt+=seated*105}
 }
 
-function pieces(){blocks=[];dust=[]
- for(let i of [0,55]){
- const c=frames[i&&!hat?i+80:i].getContext('2d'),a=c.getImageData(0,0,192,224).data
- for(let y=0;y<224;y+=8)for(let x=0;x<192;x+=8){
- let j=((y+4)*192+x+4)*4;if(a[j+3]<100)continue
- ;(i?dust:blocks).push({x,y,vx:(Math.random()-.65)*165,vy:-45-Math.random()*135,d:Math.random()*.35,col:'rgb('+a[j]+','+a[j+1]+','+a[j+2]+')'})
- }}
+let sleep=false,nap=null
+const settle=[4,44,43,36,37,38,39]
+const settleMs=settle.length*120
+function wake(now,restored){
+ const meditating=nap?.healing
+ sleep=false;nap=null;seated=0;activity=now
+ clearTimeout(hideTimer);say.hidden=true
+ if(restored){
+  taps=0;buddy.dataset.taps=0;hit=-1e6
+  bubble('Fully rested!', '', '',5,2100)
+ }
+ pose(meditating?'energized':'refreshed')
+}
+function resting(now){
+ if(!sleep){
+  const hurt=taps>5
+  if(now-activity<(hurt?4000:15000))return false
+  sleep=true
+  nap={start:now-(hurt?0:480),healing:hurt,next:now+settleMs+2000,done:Infinity}
+  if(hurt)bubble('Meditating…','','',10-taps,3000)
+ }
+ const elapsed=now-nap.start
+ if(elapsed<settleMs){
+  paint(sprite,(nap.healing?[4,44,43,36,37,37,37]:settle)[Math.floor(elapsed/120)])
+  return true
+ }
+ if(nap.healing&&taps>5&&now>=nap.next){
+  taps--;buddy.dataset.taps=taps
+  nap.next=now+2000
+  bubble('+1 heart','','',10-taps,2300)
+  if(taps===5)nap.done=now+900
+ }
+ if(now>=nap.done){wake(now,true);paint(sprite,88);return true}
+ const cycle=reduce.matches?0:Math.floor((elapsed-settleMs)/260)%8
+ paint(sprite,(nap.healing?88:96)+cycle)
+ return true
+}
+const toned=new Map()
+function frameFor(i,wearing=hat){
+ if(i>=80)return frames[160+(wearing?0:24)+i-80]
+ const key=i+(wearing?0:80)
+ if(i<48)return frames[key]
+ if(!toned.has(key)){
+  const tile=frames[key].cloneNode(false)
+  const g=tile.getContext('2d')
+  g.drawImage(frames[key],0,0)
+  const pixels=g.getImageData(0,0,192,224),d=pixels.data
+  for(let j=0;j<d.length;j+=4){
+   if(!d[j+3])continue
+   // Deepen plum shadows while preserving gold trim, skin and white highlights.
+   const k=d[j]>145?0.97:0.87
+   d[j]*=k;d[j+1]*=k;d[j+2]*=k
+  }
+  g.putImageData(pixels,0,0)
+  toned.set(key,tile)
+ }
+ return toned.get(key)
 }
 function paint(c,i,x=0,y=0){
- c.clearRect(0,0,192,224);c.imageSmoothingEnabled=false;c.drawImage(frames[i+(hat?0:80)]||frames[hat?0:80],Math.round(x),Math.round(y))
+ c.clearRect(0,0,192,224)
+ c.imageSmoothingEnabled=false
+ c.drawImage(frameFor(i),Math.round(x),Math.round(y))
+}
+const fx=document.createElement('canvas')
+fx.setAttribute('aria-hidden','true')
+fx.id='pixelDust'
+fx.hidden=true
+document.body.append(fx)
+const layer=fx.getContext('2d')
+const fall=[48,49,50,51,52,53,54,55]
+const holdEnd=fall.length*125+2000,respawnMs=8000
+const pixel=8
+function sample(frame,step){
+ const data=frame.getContext('2d').getImageData(0,0,192,224).data
+ const parts=[]
+ for(let y=0;y<224;y+=step)for(let x=0;x<192;x+=step){
+  const j=4*((y+step/2)*192+x+step/2)
+  if(data[j+3]<115)continue
+  const a=Math.random()*Math.PI*2,r=65+Math.random()*185
+  parts.push({x,y,dx:Math.cos(a)*r,dy:Math.sin(a)*r-98,delay:Math.random()*.23,col:'rgb('+data[j]+','+data[j+1]+','+data[j+2]+')'})
+ }
+ return parts
+}
+function pieces(){
+ dust=sample(frameFor(fall.at(-1)),6)
+ blocks=sample(frameFor(0,true),pixel)
+}
+function scatter(elapsed){
+ const returning=elapsed>=respawnMs-1400
+ if(elapsed>1350&&!returning){fx.hidden=true;return}
+ if(fx.width!==innerWidth||fx.height!==innerHeight){fx.width=innerWidth;fx.height=innerHeight}
+ fx.hidden=false
+ layer.clearRect(0,0,fx.width,fx.height)
+ const r=sprite.canvas.getBoundingClientRect(),scale=r.width/192
+ const t=returning?(respawnMs-elapsed)/1400:elapsed/1350
+ for(const b of returning?blocks:dust){
+  const q=smooth((t-b.delay)/(1-b.delay))
+  const drift=reduce.matches?0:q
+  layer.globalAlpha=1-q*q
+  layer.fillStyle=b.col
+  const size=Math.max(1,Math.round(pixel*scale))
+  layer.fillRect(Math.round(r.left+scale*(b.x+drift*b.dx)),Math.round(r.top+scale*(b.y+drift*b.dy+80*drift*drift)),size,size)
+ }
+ layer.globalAlpha=1
 }
 function fallen(dt){
- if(dt<1100){paint(sprite,48+[110,230,335,450,555,675,810,1100].findIndex(end=>dt<end));return}
+ if(dt<holdEnd){paint(sprite,fall[Math.min(fall.length-1,Math.floor(dt/125))]);return}
  sprite.clearRect(0,0,192,224)
- if(dt<2120){
- for(const b of dust){let u=clamp((dt-1100-b.d*350)/890)
- sprite.globalAlpha=1-u*u;sprite.fillStyle=b.col;sprite.fillRect(b.x+u*b.vx,b.y+b.vy*u,8-5*u,8-5*u)}
- sprite.globalAlpha=1
- }else if(dt>=2950&&dt<4380){
- for(let b of blocks){let q=1-smooth((dt-2950)/980-b.d)
- sprite.globalAlpha=1-q;sprite.fillStyle=b.col;sprite.fillRect(Math.round(b.x+q*b.vx),Math.round(b.y+q*b.vy),8,8)}
- sprite.globalAlpha=1
- }else if(dt>=4380){hat=true;buddy.dataset.hat="on";activity=clock();seated=0;death=-1;taps=0;hit=-1e6;buddy.dataset.taps=0;buddy.removeAttribute('aria-disabled');paint(sprite,0);pose('wave');bubble('Hi, I’m back again.', '', '',5,2700)}
+ if(dt<holdEnd+respawnMs){scatter(dt-holdEnd);return}
+ fx.hidden=true;dust=[];blocks=[]
+ hat=true;buddy.dataset.hat='on';activity=clock();seated=0;death=-1;taps=0;hit=-1e6
+ buddy.dataset.taps=0;buddy.removeAttribute('aria-disabled')
+ paint(sprite,0);pose('wave');bubble('Hi, I’m back again.', '', '',5,2700)
 }
 const moves={
+ refreshed:[39,38,37,36,43,44,45,46,47,45,0],
  wave:[8,9,10,11,12,13,12,11,12,13,14,15],
  heart:[72,73,74,75,76,77,78,79],
  stretch:[0,4,44,45,45,45,45,44,4,0],
@@ -186,7 +283,7 @@ const moves={
  dash:[8,16,17,18,19,20,21,22,23,16,8],
  bow:[0,1,4,44,36,36,44,4,7,0],
  cheer:[8,9,10,45,46,45,46,45,10,9,8],
- hurt:[4,5,4,5,0],land:[56,65,66,67,68,69,70,71]
+ hurt:[80,81,82,83,84,85,86,87],energized:[88,37,36,43,44,45,46,47,45,0],land:[56,65,66,67,68,69,70,71]
 }
 const bend=[0,4,44,43,36,37]
 function onPage(now){
@@ -199,31 +296,32 @@ function onPage(now){
  buddy.style.setProperty('--swing',angle.toFixed(2)+'deg')
  paint(sprite,56+(reduce.matches?0:Math.floor(elapsed/125)%8));return
  }
- if(taps&&dt>12000){taps=0;buddy.dataset.taps=0}
- let speed=mode==='land'?76:mode==='dash'?85:110
+ if(resting(now))return
+ if(taps<=5&&taps&&dt>12000){taps=0;buddy.dataset.taps=0}
+ let speed=mode==='hurt'?92:mode==='land'?76:mode==='dash'?85:110
  let seq=moves[mode],idx=Math.floor(t/speed)
  if(now<modeAt&&seated)i=bend[Math.min(seated,Math.ceil((modeAt-now)/105))]
  else if(seq&&idx>=0&&idx<seq.length){
  seated=0;i=seq[idx]
  let u=t/(seq.length*speed)
  if(!reduce.matches){
- if(mode==='hurt')x=Math.sin(t*.071)*9*(1-u)
+
  if(mode==='dash')x=-12*Math.sin(2*Math.PI*u)
  if(mode==='hop')y=-10*Math.sin(Math.PI*u)
  }
  }else{
  let idle=(now-activity)%20000
- if(idle>=10000&&idle<17300){
- seated=Math.min(5,1+Math.floor(Math.min(idle-10000,17300-idle)/135))
+ if(idle>=10000){
+ seated=Math.min(5,1+Math.floor((idle-10000)/135))
  i=bend[seated]
  if(seated===5){i=(idle%3200<240)?36:37;y=reduce.matches?0:Math.round(1.4*Math.sin(t/490))}
  }else{
  seated=0
- i=idle>=17300&&idle<18000?[0,1,4,1,2,3,0][Math.floor((idle-17300)/100)]:reduce.matches?0:[0,1,2,3,4,5,6,7,0,1,2,3,6,7][Math.floor(t/220)%14]
+ i=reduce.matches?0:[0,1,2,3,4,5,6,7,0,1,2,3,6,7][Math.floor(t/220)%14]
  }
  }
  paint(sprite,i,x,y)
- if(dt<420&&taps>=6){sprite.globalCompositeOperation='source-atop';sprite.fillStyle='rgba(255,55,52,'+(1-dt/420)*.75+')';sprite.fillRect(0,0,192,224);sprite.globalCompositeOperation='source-over'}
+
 }
 
 const responses={
@@ -243,7 +341,7 @@ let reaction=0,said=0,history=[],index=0
 function react(s,i){$('quip').textContent=s;reaction=i;said=clock()}
 function portrait(now){
  let i=now-said<2000||reaction===4?reaction:now%3550<155?4:now%5000<800?3:0
- face.clearRect(0,0,128,112);face.imageSmoothingEnabled=false;face.drawImage(frames[i+(hat?0:80)],22,hat?9:36,148,hat?132:113,0,0,128,112)
+ face.clearRect(0,0,128,112);face.imageSmoothingEnabled=false;face.drawImage(frameFor(i),22,hat?9:36,148,hat?132:113,0,0,128,112)
 }
 function run(raw){
  const key=raw.trim().toLowerCase();if(!key)return
@@ -284,7 +382,7 @@ function toggle(open){
  if(transition?.open===open||(!transition&&open===term.open))return
  if(open&&!term.open){
  if(nav.classList.contains('open')){menu.setAttribute('aria-expanded','false');endMenu(false)}
- term.showModal();viewport();say.hidden=true;pal.style.visibility='hidden'
+ fx.hidden=true;term.showModal();viewport();say.hidden=true;pal.style.visibility='hidden'
  cmd.value='';feed.innerHTML='<h2>Ashwin Nair_</h2><p>Type help or choose a command below.</p>';run('whoami')
  }
  if(!open)cmd.blur()
@@ -347,7 +445,7 @@ function pixels(panel,fx,open,p,mini=false){
  const hand=Math.round(handX),bob=1.8*Math.sin(phase*Math.PI*4)
  const lean=open?0:.19+.065*Math.sin(phase*6.28)
  c.save();c.translate(hand,gripY);c.scale(factor,factor);c.transform(1,0,-lean,1,0,0)
- c.drawImage(frames[24+f+(hat?0:80)],-hx,-hy+Math.round(bob))
+ c.drawImage(frameFor(24+f),-hx,-hy+Math.round(bob))
  c.restore()
 }
 function slide(now){
@@ -397,6 +495,7 @@ atlas.onload=()=>{
  c.getContext('2d').drawImage(atlas,i%8*192,Math.floor(i/8)*224,192,224,0,0,192,224)
  frames.push(c)
  }
+ extendAtlas(frames,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}))
  activity=modeAt=clock();requestAnimationFrame(tick)
  setTimeout(()=>{if(!term.open&&!drag&&!taps&&!positioned&&death<0)bubble('Tap me or drag my hoodie!', '', '',-1,4600)},2200)
 }

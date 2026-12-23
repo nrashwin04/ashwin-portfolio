@@ -7,7 +7,7 @@ export function initSculpture(canvas) {
   const motion = document.querySelector('#motion')
   const shape = document.querySelector('#shape')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const start = names.indexOf('Ashwin') * period
+  const start = Math.max(0,names.indexOf('Signal Prism')) * period
   let time = start, yaw = 0, pitch = 0
   let drag = null, pointer = null, visible = false, paused = reduced.matches
   let previous = 0, frame = 0
@@ -109,18 +109,22 @@ export function initSculpture(canvas) {
     drag = null
     syncMotion()
   })
-  new ResizeObserver(() => {
+  function fit() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return
     const ratio = Math.min(2, Math.max(1.5, devicePixelRatio))
     canvas.width = Math.round(canvas.clientWidth * ratio)
     canvas.height = Math.round(canvas.clientHeight * ratio)
     draw()
-  }).observe(canvas)
+  }
+  fit()
+  new ResizeObserver(fit).observe(canvas)
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
+    if (visible) fit()
     syncMotion()
   }).observe(canvas)
   reduced.addEventListener('change', event => setPaused(event.matches))
   document.addEventListener('visibilitychange', syncMotion)
-  document.addEventListener('introend', syncMotion, { once: true })
+  document.addEventListener('introend', () => { fit(); syncMotion() }, { once: true })
   setPaused(paused)
 }

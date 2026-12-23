@@ -14,7 +14,7 @@ export function createParticleModels() {
   const bytes = Uint8Array.from(atob(cortexData), c => c.charCodeAt(0));
   const count = bytes.length / 6;
   const cloud = () => new Float32Array(count * 3);
-  const brain = cloud(), normals = cloud(), globe = cloud(), letters = cloud();
+  const brain = cloud(), normals = cloud(), globe = cloud(), lens = cloud();
   const network = cloud(), projected = cloud();
   const noise = new Float32Array(count);
   const layers = [4, 7, 8, 7, 4].map((size, column) =>
@@ -28,13 +28,7 @@ export function createParticleModels() {
   }
 
 
-  const eyeKind=new Uint8Array(count),eyeLight=new Float32Array(count),eye=cloud(), label=document.createElement('canvas')
-  label.width=1000; label.height=300
-  const sampler=label.getContext('2d')
-  sampler.font='900 276px Arial, sans-serif'
-  sampler.textAlign='center'
-  sampler.fillText('Ashwin',500,249,975)
-  const mask=sampler.getImageData(0,0,1000,300).data
+  const eyeKind=new Uint8Array(count),eyeLight=new Float32Array(count),eye=cloud()
   for (let i = 0; i < count; i++) {
     const j = i * 3;
     noise[i] = random();
@@ -47,9 +41,7 @@ export function createParticleModels() {
     globe.set([r*cos(theta), y, r*sin(theta)], j);
 
 
-    let x,h;
-    do{x=random()*1000|0;h=random()*300|0}while(mask[(1000*h+x)*4+3]<125);
-    letters.set([(x-500)/452,(h-150)/452,(random()-.5)*.092],j)
+
     // Give the eye its own random stream so the other models keep their points.
     const q=random(),ang=tau*random(),X=random()*2-1,side=random()<.5?-1:1
     let ex,ey,ez,kind=0,intensity=1
@@ -95,39 +87,23 @@ export function createParticleModels() {
     }
   }
 
-  const avatar = letters.slice()
-  const avatarColors = []
-  const sheet = new Image()
-  sheet.onload = () => {
-    // The first atlas cell contains the standing companion with his straw hat.
-    const canvas = document.createElement('canvas')
-    canvas.width = 96
-    canvas.height = 112
-    const ctx = canvas.getContext('2d')
-    ctx.drawImage(sheet, 0, 0, 192, 224, 0, 0, 96, 112)
-    const rgba = ctx.getImageData(0, 0, 96, 112).data
-    const pixels = []
-    const colors = new Map()
-    for (let offset = 0; offset < rgba.length; offset += 4) {
-      if (rgba[offset + 3] < 160) continue
-      const pixel = offset / 4
-      const rgb = (rgba[offset] << 16) | (rgba[offset + 1] << 8) | rgba[offset + 2]
-      if (!colors.has(rgb)) colors.set(rgb, '#' + rgb.toString(16).padStart(6, '0'))
-      pixels.push([pixel % 96, Math.floor(pixel / 96), colors.get(rgb)])
-    }
-    if (!pixels.length) return
-    for (let i = 0; i < count; i++) {
-      const [x, y, color] = pixels[Math.floor(random() * pixels.length)]
-      avatar.set([(x - 48 + random()) / 53, (y - 57 + random()) / 53,
-        .08 * (1 - ((x - 48) / 44) ** 2) + random() * .025], i * 3)
-      avatarColors[i] = color
-    }
+  const prism=cloud()
+  for(let i=0;i<count;i++){
+    const u=random(),v=random(),a=tau*(i%3)/3-PI/2,b=a+tau/3
+    let p=[.84*(cos(a)*(1-u)+cos(b)*u),.84*(sin(a)*(1-u)+sin(b)*u),(v-.5)*.82]
+    if(i%5===0)p[2]=i%2?.41:-.41
+    if(i%4===1)p=[2*u-1,.05+max(0,u-.56)*((i%11)-5)*.23+.008*v,0]
+    prism.set(p,3*i)
+    let angle=tau*u,r=.78,z=(v-.5)*.56
+    if(i%4===0){r=.60+.18*v;z=.29}
+    if(i%4===1){r=.17+.42*v;angle=(i%9+u*.88)*tau/9+v*.65;z=.26+.09*(1-v*v)}
+    if(i%4===2){r=.84+.065*sin(9*angle);z=.17*sin(3*angle)}
+    lens.set([r*cos(angle),r*sin(angle),z],3*i)
   }
-  sheet.src = '/hoodie.webp'
-  const shapes = [brain, network, avatar, letters, eye];
-  const names = ['Brain', 'Network', 'Pixel Ashwin', 'Ashwin', 'Eye'];
+  const models = {Brain:brain,Network:network,'Signal Prism':prism,'Neural Lens':lens,Eye:eye}
+  const names=Object.keys(models), shapes=Object.values(models);
   const period = 5;
-  const phase = t => Math.floor(t / period) % shapes.length;
+  const phase = t => ((Math.floor(t / period) % shapes.length) + shapes.length) % shapes.length;
   function camera(yaw, pitch) {
     const c = cos(yaw), s = sin(yaw), v = cos(pitch), w = sin(pitch);
     return [c, s, v, w];
@@ -164,12 +140,12 @@ export function createParticleModels() {
     const a = shapes[index], b = shapes[(index + 1) % shapes.length];
     const blend = ease(u);
     const weight = shape => a === shape ? 1-blend : b === shape ? blend : 0;
-    const cortex = weight(brain), avatarWeight = weight(avatar), mark = weight(letters);
+    const cortex = weight(brain), prismWeight = weight(prism), lensWeight = weight(lens);
     const networkWeight = weight(network),vision=weight(eye);
     const gazeX=.085*Math.tanh(3*sin(t*2.3))+.038*(pointer?.x||0),gazeY=.038*sin(t*2.7)
     const blink=vision*.95*Math.exp(-(((t%period-2.35)/.095)**2))
-    const view = camera(yaw - .42*cortex + .24*sin(t*.59) - mark*.14,
-      pitch - .32*cortex + .095*sin(t*.7) - mark*.1);
+    const view = camera(yaw + .38*prismWeight - .42*cortex + .24*sin(t*.59) - lensWeight*.14,
+      pitch - .32*cortex + .095*sin(t*.7) - lensWeight*.1);
     const [c,s,v,w] = view;
     zMap.fill(-2);
     const size = 1;
@@ -184,8 +160,8 @@ export function createParticleModels() {
         if(eyeKind[i]>=4){x+=vision*gazeX;y+=vision*gazeY}
         y+=blink*(-.048*x-y)
       }
-      if (mark) {
-        const scatter = mark * (.008 + .23*ease((n-.91)*12)*(.5+.5*sin(t*1.7+n*52)));
+      if (lensWeight) {
+        const scatter = lensWeight * (.008 + .23*ease((n-.91)*12)*(.5+.5*sin(t*1.7+n*52)));
         x += scatter*globe[j]; y += scatter*globe[j+1]; z += scatter*globe[j+2];
       }
       const d = c*z - s*x;
@@ -194,8 +170,8 @@ export function createParticleModels() {
       if (pointer) {
         const dx = px-pointer.x, dy = py-pointer.y;
         const force = clamp(1 - (dx*dx + dy*dy)*10) ** 2 * pointer.power*(1-vision);
-        px += force*(dx*.75 + globe[j]*(.042+mark*.24));
-        py += force*(dy*.75 + globe[j+1]*(.042+mark*.24));
+        px += force*(dx*.75 + globe[j]*(.042+lensWeight*.24));
+        py += force*(dy*.75 + globe[j+1]*(.042+lensWeight*.24));
       }
       projected[j] = px; projected[j+1] = py; projected[j+2] = pz;
       if (cortex > .01) {
@@ -232,7 +208,8 @@ export function createParticleModels() {
         if (visible > .65 && n > .989) firing.push([x,y,z,pulse]);
         if (pulse > .45 && n > .4) accent = true;
       }
-      brightness += avatarWeight * (.97 - brightness);
+      brightness += prismWeight * (.50 + .30*n + .18*z - brightness);
+      if (prismWeight > .45 || lensWeight > .45) accent = n > .32;
       if(vision){
         const kind=eyeKind[i]
         let lit=eyeLight[i]
@@ -241,11 +218,11 @@ export function createParticleModels() {
         brightness+=vision*(lit-brightness)
         if(vision>.35)accent=kind===4?n>.085:kind===1?n>.28:kind===2
       } if (networkWeight) brightness *= 1 - .55*networkWeight;
-      if (mark && z < -.07) { accent = true; brightness *= .8; }
+      if (lensWeight && z < -.07) { accent = true; brightness *= .8; }
       if (brightness < .05) continue;
-      const radius = avatarWeight * .013 + base*(.73 + n*.68 + z*.18 + cortex*.26);
+      const radius = prismWeight * .0005 + base*(.73 + n*.68 + z*.18 + cortex*.26);
       ctx.globalAlpha = clamp(brightness);
-      ctx.fillStyle = avatarWeight > .5 && avatarColors[i] ? avatarColors[i] : accent ? color : '#f1f7ff';
+      ctx.fillStyle = accent ? color : '#f1f7ff';
       ctx.fillRect(x-radius*.5,y-radius*.5,radius,radius);
     }
 
