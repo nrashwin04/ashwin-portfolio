@@ -81,3 +81,40 @@ nav{left:44%}
 #pixelDust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9;image-rendering:pixelated}
 #shape{width:10.5em;white-space:nowrap}
 @media(max-width:370px){figcaption{flex-wrap:wrap;gap:2px}}
+
+#torch { flex:none; width:44px; height:46px; margin-left:12px; border-radius:10px }
+#torch:hover { background:#e8aa171c }
+.flame { transform-origin:8px 11px; filter:drop-shadow(0 0 3px #ffbe12); animation:flicker 1.2s steps(3,end) infinite alternate }
+@keyframes flicker {
+  0% { transform:scale(.92,.83); filter:drop-shadow(0 0 2px #ffae00) }
+  60% { transform:scale(1.06,1.08); filter:drop-shadow(0 0 5px #ffbc00) }
+  100% { transform:scale(1,.94) }
+}
+[data-theme=dark] .flame { display:none }
+@media(prefers-reduced-motion:reduce){ .flame { animation:none } }
+@media(max-width:995px){ #torch {margin-left:2px} header .mark {width:56px} }
+@media(max-width:420px){ header .mark {width:44px} #torch {margin-left:0} #enter,.resume {padding:0 8px;gap:4px;font-size:12px} #menu {margin-left:1px} }
+@media(max-width:360px){ header .mark {width:36px} #enter,.resume {padding:0 5px} #enter b {display:none} }
+
+:root:not([data-theme=dark]) {
+  color-scheme:light;
+  --ink:#faf9f3; --white:#201f19; --yellow:#795100; --lemon:#ffe77b;
+  & .mark { fill:#201f19 }
+  & .mark circle, & .label .star { fill:#e6aa00; color:#d89d00 }
+  & h1, & h2, & .email, & .skip { color:var(--white) }
+  & .tech, & .filled, & .social:hover, & .resume:hover, & #exit:hover, & #cmds button:hover, & #cli button {
+    background:var(--lemon); color:var(--white); border-color:#e7c341
+  }
+  & .filled:hover { background:#ffdb43 }
+  & .dark { background:#f1efe5 }
+  & p, & .bio p, & #feed p { color:#514f46 }
+  & .art { --yellow:#ffda11 }
+  & .social:not(:hover), & article li, & .history div, & #motion, & #cmds button, & #bar, & #cli { border-color:#302b2244 }
+  & .model::before { background-image:radial-gradient(#84621955 .8px,transparent 1px) }
+  & #term, & #cmd, & #cmds button { color:var(--white) }
+  & #termInner { background:radial-gradient(ellipse at 80% 30%,#fff3c2,transparent 42%),var(--ink) }
+  & #say { background:#ffed99;box-shadow:0 3px 15px #503c1626 }
+  & #buddy:before { opacity:.22 }
+  & #buddy[aria-disabled=true]:before { opacity:0 }
+  @media(max-width:740px){ & nav {background:var(--ink);border-color:#302b2244} }
+}

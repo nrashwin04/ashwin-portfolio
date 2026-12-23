@@ -134,7 +134,7 @@ export function createParticleModels() {
 
   // A sparse depth map keeps the far cortex from obscuring folds on the near side.
   const zMap = new Float32Array(160*160);
-  function particles(ctx, t, yaw, pitch, pointer, color, scale) {
+  function particles(ctx, t, yaw, pitch, pointer, color, scale, neutral) {
     const index = phase(t);
     const u = (t % period - 3.15) / 1.85;
     const a = shapes[index], b = shapes[(index + 1) % shapes.length];
@@ -222,7 +222,7 @@ export function createParticleModels() {
       if (brightness < .05) continue;
       const radius = prismWeight * .0005 + base*(.73 + n*.68 + z*.18 + cortex*.26);
       ctx.globalAlpha = clamp(brightness);
-      ctx.fillStyle = accent ? color : '#f1f7ff';
+      ctx.fillStyle = accent ? color : neutral;
       ctx.fillRect(x-radius*.5,y-radius*.5,radius,radius);
     }
 

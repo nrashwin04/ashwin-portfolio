@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ashwin Salil Nair — AI &amp; Machine Learning</title>
-  <meta name="theme-color" content="#0a0a09">
+  <meta name="theme-color" content="#faf9f3">
+  <script>
+    try {
+      if (localStorage.getItem('portfolio-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark'
+        document.querySelector('meta[name="theme-color"]').content = '#0a0a09'
+      }
+    } catch {}
+  </script>
   <meta name="description" content="Ashwin Salil Nair is an AI Developer Intern at Singularis Ventures and an M.Sc. Computer Science (AI) student at CUSAT. Explore his work in computer vision, AI agents and applied machine learning.">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="license" href="/cortex-LICENSE.txt" title="Cortical surface data">
@@ -36,6 +44,22 @@
           <circle cx="85" cy="37" r="5"/>
         </svg>
       </a>
+      <button id="torch" type="button" aria-label="Light mode" aria-pressed="true">
+        <svg viewBox="0 0 16 24" width="28" height="42" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#39261c" d="M5 11h6v5h-1v7H6v-7H5z"/>
+          <path fill="#b16a36" d="M7 15h2v7H7z"/>
+          <path fill="#ffbd57" d="M7 16h1v4H7z"/>
+          <path fill="#846657" d="M4 11h8v3H4z"/>
+          <path fill="#ead0a6" d="M5 11h5v1H5z"/>
+          <path fill="#777168" d="M6 9h4v2H6z"/>
+          <g class="flame">
+            <path fill="#e46613" d="M7 1h2v2h2v4h1V5h1v5h-2v1H5v-1H3V6h2v1h1V4h1z"/>
+            <path fill="#ffbc13" d="M8 3h1v3h1v2h1v2H5V8h2V5h1z"/>
+            <path fill="#fff8b5" d="M8 6h1v2h1v2H7V8h1z"/>
+            <path fill="#ef9417" d="M3 3h1v1H3zm9-2h1v1h-1z"/>
+          </g>
+        </svg>
+      </button>
       <nav id="nav" aria-label="Main navigation">
         <a href="#home" aria-current="location">Home</a>
         <a href="#projects">Projects</a>

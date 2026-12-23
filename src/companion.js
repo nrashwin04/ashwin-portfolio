@@ -275,6 +275,7 @@ function fallen(dt){
  paint(sprite,0);pose('wave');bubble('Hi, I’m back again.', '', '',5,2700)
 }
 const moves={
+ crouch:[0,4,44,44,36,36,36,36,36,36,44,44,4,0],
  refreshed:[39,38,37,36,43,44,45,46,47,45,0],
  wave:[8,9,10,11,12,13,12,11,12,13,14,15],
  heart:[72,73,74,75,76,77,78,79],
@@ -302,7 +303,7 @@ function onPage(now){
  let seq=moves[mode],idx=Math.floor(t/speed)
  if(now<modeAt&&seated)i=bend[Math.min(seated,Math.ceil((modeAt-now)/105))]
  else if(seq&&idx>=0&&idx<seq.length){
- seated=0;i=seq[idx]
+ seated=0;i=mode==='crouch'&&reduce.matches?36:seq[idx]
  let u=t/(seq.length*speed)
  if(!reduce.matches){
 
@@ -377,6 +378,7 @@ function finish(open){
  if(open){viewport();if(innerWidth>740&&!matchMedia('(pointer: coarse)').matches)cmd.focus({preventScroll:true})}
  else{term.close();pal.style.visibility='';$('enter').focus({preventScroll:true});activity=clock();seated=0;pose('wave')}
 }
+const slideMs=2000
 function toggle(open){
  want=open
  if(transition?.open===open||(!transition&&open===term.open))return
@@ -390,7 +392,7 @@ function toggle(open){
  if(!frames.length||reduce.matches){finish(open);return}
  transition={open,at:clock(),from:progress}
  $('puller').hidden=false
- watchdog=setTimeout(()=>finish(open),2000)
+ watchdog=setTimeout(()=>finish(open),slideMs+500)
  slide(clock())
 }
 // The grip coordinates are measured in the unscaled 192 by 224 sprite cells.
@@ -450,7 +452,7 @@ function pixels(panel,fx,open,p,mini=false){
 }
 function slide(now){
  const {open,at,from}=transition
- const q=clamp((now-at)/(Math.max(.22,open?1-from:from)*1700))
+ const q=clamp((now-at)/(Math.max(.22,open?1-from:from)*slideMs))
  progress=from+((open?1:0)-from)*smooth(q)
  pixels($('termInner'),$('puller'),open,progress)
  if(q>=1)finish(open)
@@ -478,6 +480,27 @@ const moveMenu=open=>{
 }
 window.addEventListener('resize',()=>{if(innerWidth>740&&nav.classList.contains('open')){menu.setAttribute('aria-expanded','false');endMenu(false)}})
 
+const torch=$('torch'),root=document.documentElement
+function updateTorch(){
+ const lit=root.dataset.theme!=='dark'
+ torch.setAttribute('aria-pressed',String(lit))
+ torch.title=lit?'Switch to dark mode':'Switch to light mode'
+}
+updateTorch()
+torch.onclick=()=>{
+ const dark=root.dataset.theme!=='dark'
+ root.dataset.theme=dark?'dark':'light'
+ try{localStorage.setItem('portfolio-theme',root.dataset.theme)}catch{}
+ document.querySelector('meta[name="theme-color"]').content=dark?'#0a0a09':'#faf9f3'
+ updateTorch()
+ document.dispatchEvent(new Event('themechange'))
+ if(death>=0||drag?.active)return
+ activity=clock()
+ if(sleep)wake(activity,false)
+ seated=0
+ pose('crouch')
+ bubble(dark?'Hey! Who turned off the lights?':'Aaah! My eyes burn!')
+}
 $('enter').onclick=()=>toggle(true)
 $('exit').onpointerdown=e=>{if(e.button===0){e.preventDefault();toggle(false)}}
 $('exit').onclick=()=>toggle(false)
@@ -497,7 +520,7 @@ atlas.onload=()=>{
  }
  extendAtlas(frames,(width,height)=>Object.assign(document.createElement('canvas'),{width,height}))
  activity=modeAt=clock();requestAnimationFrame(tick)
- setTimeout(()=>{if(!term.open&&!drag&&!taps&&!positioned&&death<0)bubble('Tap me or drag my hoodie!', '', '',-1,4600)},2200)
+ setTimeout(()=>{if(mode!=='crouch'&&!term.open&&!drag&&!taps&&!positioned&&death<0)bubble('Tap me or drag my hoodie!', '', '',-1,4600)},2200)
 }
 atlas.onerror=()=>{buddy.hidden=true}
 atlas.src='/hoodie.webp'

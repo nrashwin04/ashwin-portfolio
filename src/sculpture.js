@@ -3,7 +3,7 @@ import { createParticleModels } from './particles.js'
 export function initSculpture(canvas) {
   const { particles, phase, period, names } = createParticleModels()
   const ctx = canvas.getContext('2d')
-  const accent = getComputedStyle(canvas).getPropertyValue('--yellow').trim()
+  document.addEventListener("themechange", draw)
   const motion = document.querySelector('#motion')
   const shape = document.querySelector('#shape')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -19,7 +19,8 @@ export function initSculpture(canvas) {
     ctx.save()
     ctx.translate(width / 2, height / 2)
     ctx.scale(scale, scale)
-    particles(ctx, time, yaw, pitch, pointer, accent, scale)
+    const lightMode = document.documentElement.dataset.theme !== "dark"
+    particles(ctx, time, yaw, pitch, pointer, lightMode ? "#bd7900" : "#ffda11", scale, lightMode ? "#28251e" : "#f1f7ff")
     ctx.restore()
     const name = names[phase(time)]
     if (shape.firstElementChild.textContent !== name) {
