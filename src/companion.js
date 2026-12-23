@@ -450,7 +450,7 @@ function pixels(panel,fx,open,p,mini=false){
 }
 function slide(now){
  const {open,at,from}=transition
- const q=clamp((now-at)/(Math.max(.22,open?1-from:from)*1490))
+ const q=clamp((now-at)/(Math.max(.22,open?1-from:from)*1700))
  progress=from+((open?1:0)-from)*smooth(q)
  pixels($('termInner'),$('puller'),open,progress)
  if(q>=1)finish(open)
